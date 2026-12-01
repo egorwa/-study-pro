@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 using StudyPro.Models;
 
 namespace StudyPro.Data;
@@ -9,6 +8,7 @@ public class AppDbContext : DbContext
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
     public DbSet<User> Users => Set<User>();
+    public DbSet<Assignment> Assignments => Set<Assignment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -16,17 +16,13 @@ public class AppDbContext : DbContext
             .HasIndex(u => u.Email)
             .IsUnique();
 
-        modelBuilder.Entity<User>()
-            .Property(u => u.AssignmentIds)
-            .HasConversion(
-                v => string.Join(',', v),
-                v => string.IsNullOrEmpty(v)
-                    ? new List<Guid>()
-                    : v.Split(',', StringSplitOptions.RemoveEmptyEntries)
-                       .Select(Guid.Parse).ToList())
-            .Metadata.SetValueComparer(new ValueComparer<List<Guid>>(
-                (a, b) => a!.SequenceEqual(b!),
-                a => a.Aggregate(0, (h, i) => HashCode.Combine(h, i)),
-                a => a.ToList()));
+        modelBuilder.Entity<Assignment>()
+            .HasOne(a => a.User)
+            .WithMany(u => u.Assignments)
+            .HasForeignKey(a => a.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<Assignment>()
+            .HasIndex(a => a.UserId);
     }
 }

@@ -27,5 +27,5 @@ public class User
     [Required, JsonIgnore]
     public string HashedPass { get; set; } = string.Empty;
 
-    public List<Guid> AssignmentIds { get; set; } = new();
+    public ICollection<Assignment> Assignments { get; set; } = new List<Assignment>();
 }
