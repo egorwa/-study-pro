@@ -5,13 +5,19 @@
 
 <PageTitle>Sign out</PageTitle>
 
-<h1>Sign out</h1>
-<p>Are you sure you want to sign out?</p>
+<section class="auth-page">
+    <div class="auth-card confirmation-card">
+        <header class="auth-heading">
+            <h1>Sign out</h1>
+            <p>Are you sure you want to sign out?</p>
+        </header>
 
-<EditForm Model="Model" method="post" OnValidSubmit="SignOutUser" FormName="logout">
-    <button type="submit" class="btn btn-danger">Sign out</button>
-    <a href="/" class="btn btn-link">Cancel</a>
-</EditForm>
+        <EditForm Model="Model" method="post" OnValidSubmit="SignOutUser" FormName="logout" class="auth-actions">
+            <button type="submit" class="btn btn-danger">Sign out</button>
+            <a href="/" class="btn btn-link">Cancel</a>
+        </EditForm>
+    </div>
+</section>
 
 @code {
     private sealed class LogoutModel { }
