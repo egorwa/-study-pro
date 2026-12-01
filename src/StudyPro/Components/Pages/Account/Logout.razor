@@ -1,0 +1,25 @@
+@page "/account/logout"
+@attribute [Authorize]
+@inject SignInManager<ApplicationUser> SignInManager
+@inject NavigationManager Nav
+
+<PageTitle>Sign out</PageTitle>
+
+<h1>Sign out</h1>
+<p>Are you sure you want to sign out?</p>
+
+<EditForm Model="Model" method="post" OnValidSubmit="SignOutUser" FormName="logout">
+    <button type="submit" class="btn btn-danger">Sign out</button>
+    <a href="/" class="btn btn-link">Cancel</a>
+</EditForm>
+
+@code {
+    private sealed class LogoutModel { }
+    private LogoutModel Model { get; } = new();
+
+    private async Task SignOutUser()
+    {
+        await SignInManager.SignOutAsync();
+        Nav.NavigateTo("/account/login", forceLoad: true);
+    }
+}

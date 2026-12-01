@@ -4,9 +4,16 @@ namespace StudyPro.Models;
 
 public enum AssignmentStatus
 {
-    Pending,
+    NotStarted,
     InProgress,
     Completed
+}
+
+public enum AssignmentPriority
+{
+    Low,
+    Medium,
+    High
 }
 
 public class Assignment
@@ -21,14 +28,21 @@ public class Assignment
     [StringLength(100)]
     public string Course { get; set; } = string.Empty;
 
+    [Required]
     [StringLength(1000)]
-    public string? Notes { get; set; }
+    public string Description { get; set; } = string.Empty;
 
+    [DataType(DataType.Date)]
     public DateTime DueDate { get; set; }
 
-    public AssignmentStatus Status { get; set; } = AssignmentStatus.Pending;
+    public AssignmentPriority Priority { get; set; } = AssignmentPriority.Medium;
+
+    public AssignmentStatus Status { get; set; } = AssignmentStatus.NotStarted;
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-    public string? UserId { get; set; }
+    [Required]
+    public string UserId { get; set; } = string.Empty;
+
+    public ApplicationUser? Owner { get; set; }
 }
