@@ -21,7 +21,7 @@ public sealed class RegisterInput
     [StringLength(254, ErrorMessage = "Email is too long.")]
     public string Email { get; set; } = "";
 
-    [Phone(ErrorMessage = "Enter a valid phone number.")]
+    [RegularExpression(@"^$|^(?=.*\d)\+?[0-9\s().-]{7,20}$", ErrorMessage = "Enter a valid phone number.")]
     [StringLength(20, ErrorMessage = "Phone is too long.")]
     public string Phone { get; set; } = string.Empty;
 
