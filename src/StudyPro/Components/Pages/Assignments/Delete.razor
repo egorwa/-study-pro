@@ -1,0 +1,64 @@
+@page "/assignments/{Id:guid}/delete"
+@attribute [Authorize]
+@using System.Security.Claims
+@using StudyPro.Features.Assignments
+@inject IAssignmentService Assignments
+@inject NavigationManager Nav
+
+<PageTitle>Delete assignment</PageTitle>
+
+<h1>Delete assignment</h1>
+
+@if (_notFound)
+{
+    <div class="alert alert-warning">
+        Assignment not found. <a href="/assignments">Back to my assignments</a>.
+    </div>
+}
+else
+{
+    <p>Are you sure you want to delete <strong>@_title</strong>?</p>
+
+    <EditForm Model="FormModel" method="post" OnValidSubmit="Confirm" FormName="delete-assignment" Enhance>
+        <button type="submit" class="btn btn-danger">Delete</button>
+        <a href="/assignments" class="btn btn-link">Cancel</a>
+    </EditForm>
+}
+@code {
+    [CascadingParameter] public HttpContext HttpContext { get; set; } = default!;
+
+    [Parameter] public Guid Id { get; set; }
+
+    private string? _title;
+    private bool _notFound;
+
+    private sealed class DeleteFormModel { }
+    private DeleteFormModel FormModel { get; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var userIdStr = HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (!Guid.TryParse(userIdStr, out var userId))
+        {
+            _notFound = true;
+            return;
+        }
+
+        var a = await Assignments.GetMineByIdAsync(userId, Id);
+        if (a is null) { _notFound = true; return; }
+        _title = a.Title;
+    }
+
+    private async Task Confirm()
+    {
+        var userIdStr = HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (!Guid.TryParse(userIdStr, out var userId))
+        {
+            Nav.NavigateTo("/account/login");
+            return;
+        }
+
+        await Assignments.DeleteAsync(userId, Id);
+        Nav.NavigateTo("/assignments");
+    }
+}

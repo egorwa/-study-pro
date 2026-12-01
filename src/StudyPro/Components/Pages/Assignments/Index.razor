@@ -1,0 +1,83 @@
+@page "/assignments"
+@attribute [Authorize]
+@using System.Security.Claims
+@using StudyPro.Features.Assignments
+@inject IAssignmentService Assignments
+@inject NavigationManager Nav
+
+<PageTitle>My assignments</PageTitle>
+
+<h1>My assignments</h1>
+
+<a href="/assignments/create" class="btn btn-primary mb-3">+ New assignment</a>
+
+@if (_notAuthenticated)
+{
+    <p>Please <a href="/account/login">sign in</a>.</p>
+}
+else if (_assignments is null)
+{
+    <p>Loading…</p>
+}
+else if (_assignments.Count == 0)
+{
+    <p class="text-muted">No assignments yet. Click "New assignment" to add one.</p>
+}
+else
+{
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Course</th>
+                <th>Due</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in _assignments)
+            {
+                <tr>
+                    <td>@a.Title</td>
+                    <td>@a.Course</td>
+                    <td>@a.DueDate.ToString("yyyy-MM-dd")</td>
+                    <td>@a.Priority</td>
+                    <td>@FormatStatus(a.Status)</td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-primary" href="/assignments/@a.Id/edit">Edit</a>
+                        <a class="btn btn-sm btn-outline-danger" href="/assignments/@a.Id/delete">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    [CascadingParameter] public HttpContext HttpContext { get; set; } = default!;
+
+    private IReadOnlyList<Assignment>? _assignments;
+    private bool _notAuthenticated;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var userIdStr = HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (!Guid.TryParse(userIdStr, out var userId))
+        {
+            _notAuthenticated = true;
+            return;
+        }
+
+        _assignments = await Assignments.GetMineAsync(userId);
+    }
+
+    private static string FormatStatus(AssignmentStatus s) => s switch
+    {
+        AssignmentStatus.NotStarted => "Not Started",
+        AssignmentStatus.InProgress => "In Progress",
+        AssignmentStatus.Completed  => "Completed",
+        _ => s.ToString()
+    };
+}

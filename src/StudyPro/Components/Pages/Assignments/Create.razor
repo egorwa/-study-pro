@@ -1,0 +1,80 @@
+@page "/assignments/create"
+@attribute [Authorize]
+@using System.Security.Claims
+@using StudyPro.Models
+@using StudyPro.Features.Assignments
+@inject IAssignmentService Assignments
+@inject NavigationManager Nav
+
+<PageTitle>New assignment</PageTitle>
+
+<h1>New assignment</h1>
+
+<FormAlert Message="@Input.GeneralError" />
+
+<EditForm Model="Input" method="post" OnValidSubmit="Submit" FormName="create-assignment" Enhance>
+    <DataAnnotationsValidator />
+
+    <FormField TValue="string" Label="Title" For="() => Input.Title">
+        <InputText @bind-Value="Input.Title" class="form-control" placeholder="e.g. Essay on WWII" />
+    </FormField>
+
+    <FormField TValue="string" Label="Course" For="() => Input.Course">
+        <InputText @bind-Value="Input.Course" class="form-control" placeholder="e.g. HIST 201" />
+    </FormField>
+
+    <FormField TValue="string?" Label="Description" For="() => Input.Description">
+        <InputTextArea @bind-Value="Input.Description" class="form-control" rows="3" />
+    </FormField>
+
+    <FormField TValue="DateTime" Label="Due date" For="() => Input.DueDate">
+        <InputDate @bind-Value="Input.DueDate" class="form-control" />
+    </FormField>
+
+    <FormField TValue="AssignmentPriority" Label="Priority" For="() => Input.Priority">
+        <InputSelect @bind-Value="Input.Priority" class="form-select">
+            <option value="@AssignmentPriority.Low">Low</option>
+            <option value="@AssignmentPriority.Medium">Medium</option>
+            <option value="@AssignmentPriority.High">High</option>
+        </InputSelect>
+    </FormField>
+
+    <FormField TValue="AssignmentStatus" Label="Status" For="() => Input.Status">
+        <InputSelect @bind-Value="Input.Status" class="form-select">
+            <option value="@AssignmentStatus.NotStarted">Not Started</option>
+            <option value="@AssignmentStatus.InProgress">In Progress</option>
+            <option value="@AssignmentStatus.Completed">Completed</option>
+        </InputSelect>
+    </FormField>
+
+    <button type="submit" class="btn btn-primary">Create</button>
+    <a href="/assignments" class="btn btn-link">Cancel</a>
+</EditForm>
+
+@code {
+    [CascadingParameter] public HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm(FormName = "create-assignment")]
+    public AssignmentInput Input { get; set; } = new();
+
+    private async Task Submit()
+    {
+        Input.GeneralError = null;
+
+        var userIdStr = HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (!Guid.TryParse(userIdStr, out var userId))
+        {
+            Nav.NavigateTo("/account/login");
+            return;
+        }
+
+        var (_, error) = await Assignments.CreateAsync(userId, Input);
+        if (error is not null)
+        {
+            Input.GeneralError = error;
+            return;
+        }
+
+        Nav.NavigateTo("/assignments");
+    }
+}
