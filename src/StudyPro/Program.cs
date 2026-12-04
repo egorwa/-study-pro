@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using StudyPro.Components;
 using StudyPro.Data;
 using StudyPro.Features.Account;
+using StudyPro.Features.Assignments;
 using StudyPro.Models;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,6 +17,7 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 
 builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlite(connectionString));
+builder.Services.AddScoped<IAssignmentService, AssignmentService>();
 builder.Services.AddIdentityCore<ApplicationUser>(options =>
     {
         options.User.RequireUniqueEmail = true;

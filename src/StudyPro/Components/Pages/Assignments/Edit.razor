@@ -1,0 +1,126 @@
+@page "/assignments/{Id:int}/edit"
+@attribute [Authorize]
+@using System.Security.Claims
+@using StudyPro.Features.Assignments
+@using StudyPro.Models
+@inject IAssignmentService Assignments
+@inject NavigationManager Navigation
+
+<PageTitle>Edit assignment</PageTitle>
+
+<div class="container py-4">
+    <h1>Edit assignment</h1>
+
+    @if (_notFound)
+    {
+        <div class="alert alert-warning" role="status">
+            Assignment not found. <a href="/assignments">Return to your assignments</a>.
+        </div>
+    }
+    else
+    {
+        <EditForm Model="Input" method="post" OnValidSubmit="Submit" FormName="edit-assignment" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger mb-3" />
+
+            <div class="mb-3">
+                <label class="form-label" for="assignment-title">Title</label>
+                <InputText id="assignment-title" class="form-control" @bind-Value="Input.Title" />
+                <ValidationMessage For="() => Input.Title" class="text-danger" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="assignment-course">Course</label>
+                <InputText id="assignment-course" class="form-control" @bind-Value="Input.Course" />
+                <ValidationMessage For="() => Input.Course" class="text-danger" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="assignment-description">Description</label>
+                <InputTextArea id="assignment-description" class="form-control" rows="3" @bind-Value="Input.Description" />
+                <ValidationMessage For="() => Input.Description" class="text-danger" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="assignment-due-date">Due date</label>
+                <InputDate id="assignment-due-date" class="form-control" @bind-Value="Input.DueDate" />
+                <ValidationMessage For="() => Input.DueDate" class="text-danger" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="assignment-priority">Priority</label>
+                <InputSelect id="assignment-priority" class="form-select" @bind-Value="Input.Priority">
+                    <option value="@AssignmentPriority.Low">Low</option>
+                    <option value="@AssignmentPriority.Medium">Medium</option>
+                    <option value="@AssignmentPriority.High">High</option>
+                </InputSelect>
+            </div>
+            <div class="mb-4">
+                <label class="form-label" for="assignment-status">Status</label>
+                <InputSelect id="assignment-status" class="form-select" @bind-Value="Input.Status">
+                    <option value="@AssignmentStatus.NotStarted">Not started</option>
+                    <option value="@AssignmentStatus.InProgress">In progress</option>
+                    <option value="@AssignmentStatus.Completed">Completed</option>
+                </InputSelect>
+            </div>
+
+            <button class="btn btn-primary" type="submit">Save changes</button>
+            <a class="btn btn-link" href="/assignments">Cancel</a>
+        </EditForm>
+    }
+</div>
+
+@code {
+    [CascadingParameter] public HttpContext HttpContext { get; set; } = default!;
+    [Parameter] public int Id { get; set; }
+    [SupplyParameterFromForm(FormName = "edit-assignment")]
+    public AssignmentInput Input { get; set; } = new();
+
+    private bool _notFound;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!HttpMethods.IsGet(HttpContext.Request.Method))
+        {
+            return;
+        }
+
+        var userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            _notFound = true;
+            return;
+        }
+
+        var assignment = await Assignments.GetMineByIdAsync(Id, userId);
+        if (assignment is null)
+        {
+            _notFound = true;
+            return;
+        }
+
+        Input = new AssignmentInput
+        {
+            Title = assignment.Title,
+            Course = assignment.Course,
+            Description = assignment.Description,
+            DueDate = assignment.DueDate,
+            Priority = assignment.Priority,
+            Status = assignment.Status
+        };
+    }
+
+    private async Task Submit()
+    {
+        var userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            Navigation.NavigateTo("/account/login");
+            return;
+        }
+
+        if (!await Assignments.UpdateAsync(Id, userId, Input))
+        {
+            _notFound = true;
+            return;
+        }
+
+        Navigation.NavigateTo("/assignments");
+    }
+}

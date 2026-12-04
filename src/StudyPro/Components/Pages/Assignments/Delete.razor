@@ -1,0 +1,78 @@
+@page "/assignments/{Id:int}/delete"
+@attribute [Authorize]
+@using System.Security.Claims
+@using StudyPro.Features.Assignments
+@inject IAssignmentService Assignments
+@inject NavigationManager Navigation
+
+<PageTitle>Delete assignment</PageTitle>
+
+<div class="container py-4">
+    <h1>Delete assignment</h1>
+
+    @if (_notFound)
+    {
+        <div class="alert alert-warning" role="status">
+            Assignment not found. <a href="/assignments">Return to your assignments</a>.
+        </div>
+    }
+    else
+    {
+        <p>Are you sure you want to delete <strong>@_title</strong>?</p>
+        <EditForm Model="_formModel" method="post" OnValidSubmit="ConfirmDelete" FormName="delete-assignment" Enhance>
+            <button class="btn btn-danger" type="submit">Delete assignment</button>
+            <a class="btn btn-link" href="/assignments">Cancel</a>
+        </EditForm>
+    }
+</div>
+
+@code {
+    [CascadingParameter] public HttpContext HttpContext { get; set; } = default!;
+    [Parameter] public int Id { get; set; }
+
+    private string? _title;
+    private bool _notFound;
+    private readonly object _formModel = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!HttpMethods.IsGet(HttpContext.Request.Method))
+        {
+            return;
+        }
+
+        var userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            _notFound = true;
+            return;
+        }
+
+        var assignment = await Assignments.GetMineByIdAsync(Id, userId);
+        if (assignment is null)
+        {
+            _notFound = true;
+            return;
+        }
+
+        _title = assignment.Title;
+    }
+
+    private async Task ConfirmDelete()
+    {
+        var userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            Navigation.NavigateTo("/account/login");
+            return;
+        }
+
+        if (!await Assignments.DeleteAsync(Id, userId))
+        {
+            _notFound = true;
+            return;
+        }
+
+        Navigation.NavigateTo("/assignments");
+    }
+}
