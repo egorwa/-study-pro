@@ -1,0 +1,126 @@
+@page "/account/register"
+@attribute [AllowAnonymous]
+@inject UserManager<ApplicationUser> UserManager
+@inject SignInManager<ApplicationUser> SignInManager
+@inject NavigationManager Nav
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>Create account</PageTitle>
+
+<section class="auth-page auth-page--register">
+    <AuthPromoPanel />
+
+    <div class="auth-panel auth-panel--register">
+        <header class="auth-panel-top">
+            <span>Already have an account?</span>
+            <a href="/account/login">Log in</a>
+        </header>
+
+        <div class="auth-card">
+            <header class="auth-heading">
+                <h1>Create your account.</h1>
+                <p>Start organizing your assignments with StudyPro.</p>
+            </header>
+
+            <FormAlert Message="@Input.GeneralError" />
+
+            <EditForm Model="Input" method="post" OnValidSubmit="Submit" FormName="register" Enhance class="auth-form auth-form--register">
+                <DataAnnotationsValidator />
+
+                <FormField TValue="string" Label="First name" For="() => Input.Name">
+                    <InputText @bind-Value="Input.Name" class="form-control" />
+                </FormField>
+
+                <FormField TValue="string" Label="Last name" For="() => Input.LastName">
+                    <InputText @bind-Value="Input.LastName" class="form-control" />
+                </FormField>
+
+                <FormField TValue="DateTime" Label="Date of birth" For="() => Input.Dob"
+                           CustomError="@Input.FieldErrors.GetValueOrDefault(nameof(RegisterInput.Dob))">
+                    <InputDate @bind-Value="Input.Dob" class="form-control" />
+                </FormField>
+
+                <FormField TValue="string" Label="Email" For="() => Input.Email"
+                           CustomError="@Input.FieldErrors.GetValueOrDefault(nameof(RegisterInput.Email))">
+                    <InputText @bind-Value="Input.Email" type="email" autocomplete="username" class="form-control" />
+                </FormField>
+
+                <FormField TValue="string" Label="Phone (optional)" For="() => Input.Phone">
+                    <InputText @bind-Value="Input.Phone" class="form-control" />
+                </FormField>
+
+                <PasswordField Label="Password"
+                               InputId="Input_Password"
+                               For="() => Input.Password"
+                               @bind-Value="Input.Password"
+                               ShowStrength="true"
+                               OnInputJs="accountHelpers.checkStrength('Input_Password');" />
+
+                <PasswordField Label="Confirm password"
+                               InputId="Input_ConfirmPassword"
+                               For="() => Input.ConfirmPassword"
+                               @bind-Value="Input.ConfirmPassword"
+                               OnInputJs="accountHelpers.checkMatch('Input_Password', 'Input_ConfirmPassword');" />
+
+                <div class="auth-actions">
+                    <button type="submit" class="btn btn-primary">Create account</button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+</section>
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        var authenticationState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        if (authenticationState.User.Identity?.IsAuthenticated == true)
+        {
+            Nav.NavigateTo("/", forceLoad: true);
+        }
+    }
+
+    [SupplyParameterFromForm(FormName = "register")]
+    public RegisterInput Input { get; set; } = new();
+
+    private async Task Submit()
+    {
+        Input.FieldErrors.Clear();
+        Input.GeneralError = null;
+
+        if (Input.Dob == default || Input.Dob.Date > DateTime.UtcNow.Date.AddYears(-13))
+        {
+            Input.FieldErrors[nameof(RegisterInput.Dob)] = "You must be at least 13 years old.";
+            return;
+        }
+
+        var email = Input.Email.Trim();
+        var user = new ApplicationUser
+        {
+            UserName = email,
+            Email = email,
+            Name = Input.Name.Trim(),
+            LastName = Input.LastName.Trim(),
+            Dob = Input.Dob.Date,
+            PhoneNumber = string.IsNullOrWhiteSpace(Input.Phone) ? null : Input.Phone.Trim(),
+            CreatedAt = DateTime.UtcNow
+        };
+
+        var result = await UserManager.CreateAsync(user, Input.Password);
+        if (!result.Succeeded)
+        {
+            var errors = result.Errors.ToList();
+            if (errors.Any(error => error.Code is "DuplicateEmail" or "DuplicateUserName"))
+            {
+                Input.FieldErrors[nameof(RegisterInput.Email)] = "That email is already registered.";
+                return;
+            }
+
+            Input.GeneralError = string.Join(" ", errors.Select(error => error.Description));
+            return;
+        }
+
+        await SignInManager.SignInAsync(user, isPersistent: false);
+        Nav.NavigateTo("/", forceLoad: true);
+    }
+}
