@@ -48,7 +48,7 @@ public sealed class AssignmentService(ApplicationDbContext db) : IAssignmentServ
             Title = input.Title.Trim(),
             Course = input.Course.Trim(),
             Description = input.Description.Trim(),
-            DueDate = input.DueDate.Date,
+            DueDate = input.DueDate!.Value.Date,
             Priority = input.Priority,
             Status = input.Status,
             UserId = userId
@@ -75,7 +75,7 @@ public sealed class AssignmentService(ApplicationDbContext db) : IAssignmentServ
         assignment.Title = input.Title.Trim();
         assignment.Course = input.Course.Trim();
         assignment.Description = input.Description.Trim();
-        assignment.DueDate = input.DueDate.Date;
+        assignment.DueDate = input.DueDate!.Value.Date;
         assignment.Priority = input.Priority;
         assignment.Status = input.Status;
 

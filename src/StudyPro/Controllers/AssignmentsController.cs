@@ -66,7 +66,7 @@ public sealed class AssignmentsController : ControllerBase
             Title = input.Title.Trim(),
             Course = input.Course.Trim(),
             Description = input.Description.Trim(),
-            DueDate = input.DueDate,
+            DueDate = input.DueDate!.Value,
             Priority = input.Priority,
             Status = input.Status,
             UserId = userId
@@ -95,7 +95,7 @@ public sealed class AssignmentsController : ControllerBase
         assignment.Title = input.Title.Trim();
         assignment.Course = input.Course.Trim();
         assignment.Description = input.Description.Trim();
-        assignment.DueDate = input.DueDate;
+        assignment.DueDate = input.DueDate!.Value;
         assignment.Priority = input.Priority;
         assignment.Status = input.Status;
 
