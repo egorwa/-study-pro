@@ -17,8 +17,9 @@ public sealed class AssignmentInput
     [StringLength(1000)]
     public string Description { get; set; } = string.Empty;
 
+    [Required(ErrorMessage = "A due date is required.")]
     [DataType(DataType.Date)]
-    public DateTime DueDate { get; set; }
+    public DateTime? DueDate { get; set; }
 
     public AssignmentPriority Priority { get; set; } = AssignmentPriority.Medium;
 
