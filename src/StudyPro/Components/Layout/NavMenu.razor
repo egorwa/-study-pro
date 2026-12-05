@@ -1,33 +1,77 @@
 @using Microsoft.AspNetCore.Components.Authorization
 
 <div class="top-row">
-    <a class="navbar-brand" href="/">
+    <a class="navbar-brand" href="/overview">
         <img class="brand-logo" src="images/studypro-logo.svg" alt="" aria-hidden="true" />
         <span>StudyPro</span>
     </a>
 </div>
 
-<nav class="nav-links" aria-label="Account navigation">
-    <AuthorizeView>
-        <Authorized>
+<AuthorizeView>
+    <Authorized Context="auth">
+        <nav class="nav-links" aria-label="Account navigation">
+            <div class="nav-item">
+                <NavLink class="nav-link" href="/overview" Match="NavLinkMatch.All">
+                    <svg aria-hidden="true" viewBox="0 0 20 20"><rect x="3" y="3" width="5" height="5" rx="1"></rect><rect x="12" y="3" width="5" height="5" rx="1"></rect><rect x="3" y="12" width="5" height="5" rx="1"></rect><rect x="12" y="12" width="5" height="5" rx="1"></rect></svg>
+                    Overview
+                </NavLink>
+            </div>
+            <div class="nav-item">
+                <NavLink class="nav-link" href="/assignments">
+                    <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 3.5h8l2 2V16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z"></path><path d="M7 8h6M7 11h6M7 14h4"></path></svg>
+                    My assignments
+                </NavLink>
+            </div>
+            <div class="nav-item">
+                <span class="nav-link nav-link--disabled" aria-disabled="true" title="Coming soon">
+                    <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 7h14v10H3zM5 7V4h10v3M7 10v4M10 10v4M13 10v4"></path></svg>
+                    My courses
+                </span>
+            </div>
+            <div class="nav-item">
+                <span class="nav-link nav-link--disabled" aria-disabled="true" title="Coming soon">
+                    <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 3.5h10v13H5zM7 7h6M7 10h6M7 13h4"></path></svg>
+                    My notes
+                </span>
+            </div>
+            <div class="nav-item">
+                <span class="nav-link nav-link--disabled" aria-disabled="true" title="Coming soon">
+                    <svg aria-hidden="true" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="13" rx="2"></rect><path d="M6 2.5v3M14 2.5v3M3 8h14M6 11h2M10 11h2"></path></svg>
+                    Study planner
+                </span>
+            </div>
+        </nav>
+
+        <div class="sidebar-account">
             <div class="nav-user">
-                <span class="nav-user-indicator" aria-hidden="true"></span>
-                <span class="navbar-text">Hi, @context.User.Identity?.Name</span>
+                <span class="user-avatar" aria-hidden="true">@GetInitials(auth.User.Identity?.Name)</span>
+                <span class="nav-user-copy">
+                    <strong>@auth.User.Identity?.Name</strong>
+                    <small>Student</small>
+                </span>
             </div>
-            <div class="nav-item">
-                <a class="nav-link" href="/assignments">My assignments</a>
-            </div>
-            <div class="nav-item">
-                <a class="nav-link" href="/account/logout">Sign out</a>
-            </div>
-        </Authorized>
-        <NotAuthorized>
-            <div class="nav-item">
-                <a class="nav-link" href="/account/login">Sign in</a>
-            </div>
-            <div class="nav-item">
-                <a class="nav-link" href="/account/register">Register</a>
-            </div>
-        </NotAuthorized>
-    </AuthorizeView>
-</nav>
+            <a class="logout-link" href="/account/logout">Log out</a>
+        </div>
+    </Authorized>
+    <NotAuthorized>
+        <nav class="nav-links" aria-label="Account navigation">
+            <a class="nav-link" href="/account/login">Sign in</a>
+            <a class="nav-link" href="/account/register">Register</a>
+        </nav>
+    </NotAuthorized>
+</AuthorizeView>
+
+@code {
+    private static string GetInitials(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return "?";
+        }
+
+        return string.Concat(name
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Take(2)
+            .Select(part => char.ToUpperInvariant(part[0])));
+    }
+}

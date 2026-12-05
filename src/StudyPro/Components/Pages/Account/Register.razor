@@ -76,7 +76,7 @@
         var authenticationState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
         if (authenticationState.User.Identity?.IsAuthenticated == true)
         {
-            Nav.NavigateTo("/", forceLoad: true);
+            Nav.NavigateTo("/overview", forceLoad: true);
         }
     }
 
@@ -121,6 +121,6 @@
         }
 
         await SignInManager.SignInAsync(user, isPersistent: false);
-        Nav.NavigateTo("/", forceLoad: true);
+        Nav.NavigateTo("/overview", forceLoad: true);
     }
 }

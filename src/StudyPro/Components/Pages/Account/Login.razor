@@ -60,7 +60,7 @@
         var authenticationState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
         if (authenticationState.User.Identity?.IsAuthenticated == true)
         {
-            Nav.NavigateTo("/", forceLoad: true);
+            Nav.NavigateTo("/overview", forceLoad: true);
         }
     }
 
@@ -78,7 +78,7 @@
 
         if (result.Succeeded)
         {
-            Nav.NavigateTo(IsSafeLocalReturnUrl(ReturnUrl) ? ReturnUrl! : "/", forceLoad: true);
+            Nav.NavigateTo(IsSafeLocalReturnUrl(ReturnUrl) ? ReturnUrl! : "/overview", forceLoad: true);
             return;
         }
 

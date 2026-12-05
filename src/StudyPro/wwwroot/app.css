@@ -25,6 +25,7 @@ body {
     font-size: 0.96rem;
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
+    background: #512493;
 }
 
 a {

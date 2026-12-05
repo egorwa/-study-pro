@@ -1,11 +1,219 @@
 @page "/"
+@page "/overview"
 @attribute [Authorize]
+@using System.Globalization
+@using System.Security.Claims
+@using StudyPro.Features.Assignments
+@inject IAssignmentService Assignments
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager Navigation
 
-<PageTitle>Study Pro</PageTitle>
+<PageTitle>Overview</PageTitle>
 
-<section class="home-welcome">
-    <span class="home-accent" aria-hidden="true"></span>
-    <p class="home-brand">StudyPro</p>
-    <h1>Study Pro</h1>
-    <p>Welcome to your assignment planner.</p>
-</section>
+<div class="overview">
+    <form class="overview-toolbar" method="get" action="/overview">
+        <div class="assignment-search">
+            <button class="search-submit" type="submit" aria-label="Search assignments">
+                <svg aria-hidden="true" viewBox="0 0 20 20">
+                    <circle cx="8.75" cy="8.75" r="5.75"></circle>
+                    <path d="m13 13 4 4"></path>
+                </svg>
+            </button>
+            <label class="visually-hidden" for="overview-search">Search assignments</label>
+            <input id="overview-search" type="search" name="search" placeholder="Search assignments" value="@SearchText" />
+        </div>
+        <a class="btn btn-primary overview-add" href="/assignments/create">
+            <span aria-hidden="true">+</span>
+            Add Assignment
+        </a>
+    </form>
+
+    @if (_assignments is null)
+    {
+        <p class="overview-loading" role="status">Loading your assignments…</p>
+    }
+    else
+    {
+        <section class="assignment-stats" aria-labelledby="stats-heading">
+            <header class="section-heading stats-heading">
+                <div>
+                    <h1 id="stats-heading">Assignment stats</h1>
+                    <p>@WeekRange</p>
+                </div>
+                <span class="total-count">@_assignments.Count <span>total assignments</span></span>
+            </header>
+
+            <div class="stats-grid">
+                <article class="stat-card stat-card--completed">
+                    <div class="stat-card-heading">
+                        <h2>Completed assignments</h2>
+                    </div>
+                    <div class="stat-value">@CompletedCount</div>
+                    <div class="stat-progress">
+                        <span style="width: @Percent(CompletedCount)%"></span>
+                    </div>
+                    <span class="stat-percent">@Percent(CompletedCount)% of total</span>
+                </article>
+
+                <article class="stat-card stat-card--pending">
+                    <div class="stat-card-heading">
+                        <h2>Pending assignments</h2>
+                    </div>
+                    <div class="stat-value">@PendingCount</div>
+                    <div class="stat-progress">
+                        <span style="width: @Percent(PendingCount)%"></span>
+                    </div>
+                    <span class="stat-percent">@Percent(PendingCount)% of total</span>
+                </article>
+
+                <article class="stat-card stat-card--overdue">
+                    <div class="stat-card-heading">
+                        <h2>Overdue assignments</h2>
+                    </div>
+                    <div class="stat-value">@OverdueCount</div>
+                    <div class="stat-progress">
+                        <span style="width: @Percent(OverdueCount)%"></span>
+                    </div>
+                    <span class="stat-percent">@Percent(OverdueCount)% of total</span>
+                </article>
+            </div>
+        </section>
+
+        <section class="my-assignments" aria-labelledby="my-assignments-heading">
+            <div class="assignments-title-row">
+                <h2 id="my-assignments-heading">My Assignments</h2>
+                <a class="all-assignments-link" href="/assignments">All assignments</a>
+            </div>
+            <h3>Upcoming assignments</h3>
+
+            @if (!UpcomingAssignments.Any())
+            {
+                <div class="assignments-empty" role="status">
+                    @if (string.IsNullOrWhiteSpace(SearchText))
+                    {
+                        <span>You’re all caught up. Add an assignment to see it here.</span>
+                    }
+                    else
+                    {
+                        <span>No upcoming assignments match “@SearchText”.</span>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="assignments-table-wrap">
+                    <table class="assignments-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Assignment</th>
+                                <th scope="col">Due date</th>
+                                <th scope="col">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var assignment in UpcomingAssignments)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="assignment-name">@assignment.Title</span>
+                                        <span class="assignment-course">@assignment.Course</span>
+                                    </td>
+                                    <td>
+                                        <span class="due-date @(IsOverdue(assignment) ? "due-date--overdue" : string.Empty)">
+                                            @assignment.DueDate.ToString("ddd, MMM d", CultureInfo.InvariantCulture)
+                                        </span>
+                                        <span class="due-relative @(IsOverdue(assignment) ? "due-relative--overdue" : string.Empty)">
+                                            @DueDescription(assignment)
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="status-badge status-badge--@assignment.Status.ToString().ToLowerInvariant()">
+                                            @FormatStatus(assignment.Status)
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    }
+</div>
+
+@code {
+    private IReadOnlyList<Assignment>? _assignments;
+
+    [SupplyParameterFromQuery(Name = "search")]
+    public string? Search { get; set; }
+
+    private string SearchText => Search?.Trim() ?? string.Empty;
+    private int CompletedCount => _assignments?.Count(assignment =>
+        assignment.Status == AssignmentStatus.Completed) ?? 0;
+
+    private int OverdueCount => _assignments?.Count(IsOverdue) ?? 0;
+
+    private int PendingCount => _assignments?.Count(assignment =>
+        assignment.Status != AssignmentStatus.Completed && !IsOverdue(assignment)) ?? 0;
+
+    private IEnumerable<Assignment> UpcomingAssignments =>
+        (_assignments ?? Array.Empty<Assignment>())
+        .Where(assignment => assignment.Status != AssignmentStatus.Completed)
+        .Where(assignment =>
+            string.IsNullOrWhiteSpace(SearchText)
+            || assignment.Title.Contains(SearchText, StringComparison.OrdinalIgnoreCase)
+            || assignment.Course.Contains(SearchText, StringComparison.OrdinalIgnoreCase))
+        .OrderBy(assignment => assignment.DueDate)
+        .Take(5);
+
+    private string WeekRange
+    {
+        get
+        {
+            var today = DateTime.Today;
+            var weekStart = today.AddDays(-(((int)today.DayOfWeek + 6) % 7));
+            var weekEnd = weekStart.AddDays(6);
+            var endFormat = weekStart.Month == weekEnd.Month ? "d" : "MMM d";
+            return $"{weekStart.ToString("MMMM d", CultureInfo.InvariantCulture)} - {weekEnd.ToString(endFormat, CultureInfo.InvariantCulture)}";
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authenticationState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var userId = authenticationState.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            Navigation.NavigateTo("/account/login");
+            return;
+        }
+
+        _assignments = await Assignments.GetMineAsync(userId);
+    }
+
+    private int Percent(int count) =>
+        _assignments is { Count: > 0 } ? (int)Math.Round(count * 100d / _assignments.Count) : 0;
+
+    private static bool IsOverdue(Assignment assignment) =>
+        assignment.Status != AssignmentStatus.Completed && assignment.DueDate.Date < DateTime.Today;
+
+    private static string DueDescription(Assignment assignment)
+    {
+        var daysUntilDue = (assignment.DueDate.Date - DateTime.Today).Days;
+        return daysUntilDue switch
+        {
+            < 0 => $"Overdue by {-daysUntilDue} day{(daysUntilDue == -1 ? string.Empty : "s")}",
+            0 => "Due today",
+            1 => "Due tomorrow",
+            _ => $"Due in {daysUntilDue} days"
+        };
+    }
+
+    private static string FormatStatus(AssignmentStatus status) => status switch
+    {
+        AssignmentStatus.NotStarted => "Not started",
+        AssignmentStatus.InProgress => "In progress",
+        AssignmentStatus.Completed => "Completed",
+        _ => status.ToString()
+    };
+}
