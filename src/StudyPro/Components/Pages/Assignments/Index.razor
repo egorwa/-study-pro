@@ -1,5 +1,6 @@
 @page "/assignments"
 @attribute [Authorize]
+@using System
 @using System.Security.Claims
 @using StudyPro.Features.Assignments
 @using StudyPro.Models
@@ -29,46 +30,136 @@
     }
     else
     {
-        <div class="table-responsive">
-            <table class="table table-hover align-middle">
-                <thead>
-                    <tr>
-                        <th scope="col">Assignment</th>
-                        <th scope="col">Course</th>
-                        <th scope="col">Due date</th>
-                        <th scope="col">Priority</th>
-                        <th scope="col">Status</th>
-                        <th scope="col"><span class="visually-hidden">Actions</span></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var assignment in _assignments)
-                    {
+        <form method="get" action="/assignments" class="card card-body mb-4" aria-label="Filter assignments">
+            <div class="row g-3 align-items-end">
+                <div class="col-12 col-md-4">
+                    <label class="form-label" for="course-filter">Course</label>
+                    <select class="form-select" id="course-filter" name="course">
+                        <option value="" selected="@string.IsNullOrWhiteSpace(CourseFilter)">All courses</option>
+                        @foreach (var course in CourseOptions)
+                        {
+                            <option value="@course" selected="@string.Equals(CourseFilter, course, StringComparison.OrdinalIgnoreCase)">@course</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label" for="priority-filter">Priority</label>
+                    <select class="form-select" id="priority-filter" name="priority">
+                        <option value="" selected="@string.IsNullOrWhiteSpace(PriorityFilter)">All priorities</option>
+                        @foreach (var priority in Enum.GetValues<AssignmentPriority>())
+                        {
+                            <option value="@priority" selected="@string.Equals(PriorityFilter, priority.ToString(), StringComparison.OrdinalIgnoreCase)">@priority</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label" for="status-filter">Status</label>
+                    <select class="form-select" id="status-filter" name="status">
+                        <option value="" selected="@string.IsNullOrWhiteSpace(StatusFilter)">All statuses</option>
+                        @foreach (var status in Enum.GetValues<AssignmentStatus>())
+                        {
+                            <option value="@status" selected="@string.Equals(StatusFilter, status.ToString(), StringComparison.OrdinalIgnoreCase)">@FormatStatus(status)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-12 col-md-2 d-flex gap-2">
+                    <button class="btn btn-primary" type="submit">Filter</button>
+                    <a class="btn btn-outline-secondary" href="/assignments">Clear</a>
+                </div>
+            </div>
+        </form>
+
+        @if (FilteredAssignments.Count == 0)
+        {
+            <div class="alert alert-info" role="status">
+                No assignments match these filters. <a href="/assignments">Clear filters</a> to see all your assignments.
+            </div>
+        }
+        else
+        {
+            <p class="text-muted" role="status">Showing @FilteredAssignments.Count of @_assignments.Count assignments.</p>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
                         <tr>
-                            <td>
-                                <strong>@assignment.Title</strong>
-                                <div class="text-muted small">@assignment.Description</div>
-                            </td>
-                            <td>@assignment.Course</td>
-                            <td>@assignment.DueDate.ToString("MMM d, yyyy")</td>
-                            <td>@assignment.Priority</td>
-                            <td>@FormatStatus(assignment.Status)</td>
-                            <td class="text-end text-nowrap">
-                                <a class="btn btn-sm btn-outline-primary" href="/assignments/@assignment.Id/edit">Edit</a>
-                                <a class="btn btn-sm btn-outline-danger ms-1" href="/assignments/@assignment.Id/delete">Delete</a>
-                            </td>
+                            <th scope="col">Assignment</th>
+                            <th scope="col">Course</th>
+                            <th scope="col">Due date</th>
+                            <th scope="col">Priority</th>
+                            <th scope="col">Status</th>
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
                         </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+                    </thead>
+                    <tbody>
+                        @foreach (var assignment in FilteredAssignments)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@assignment.Title</strong>
+                                    <div class="text-muted small">@assignment.Description</div>
+                                </td>
+                                <td>@assignment.Course</td>
+                                <td>@assignment.DueDate.ToString("MMM d, yyyy")</td>
+                                <td>@assignment.Priority</td>
+                                <td>@FormatStatus(assignment.Status)</td>
+                                <td class="text-end text-nowrap">
+                                    <a class="btn btn-sm btn-outline-primary" href="/assignments/@assignment.Id/edit">Edit</a>
+                                    <a class="btn btn-sm btn-outline-danger ms-1" href="/assignments/@assignment.Id/delete">Delete</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
     }
 </div>
 
 @code {
     [CascadingParameter] public HttpContext HttpContext { get; set; } = default!;
+    [SupplyParameterFromQuery(Name = "course")] public string? CourseFilter { get; set; }
+    [SupplyParameterFromQuery(Name = "priority")] public string? PriorityFilter { get; set; }
+    [SupplyParameterFromQuery(Name = "status")] public string? StatusFilter { get; set; }
 
     private IReadOnlyList<Assignment>? _assignments;
+    private IReadOnlyList<string> CourseOptions => _assignments?
+        .Select(assignment => assignment.Course)
+        .Where(course => !string.IsNullOrWhiteSpace(course))
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderBy(course => course, StringComparer.OrdinalIgnoreCase)
+        .ToList() ?? [];
+
+    private IReadOnlyList<Assignment> FilteredAssignments
+    {
+        get
+        {
+            if (_assignments is null)
+            {
+                return [];
+            }
+
+            var filtered = _assignments.AsEnumerable();
+            if (!string.IsNullOrWhiteSpace(CourseFilter))
+            {
+                filtered = filtered.Where(assignment =>
+                    string.Equals(assignment.Course, CourseFilter, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (Enum.TryParse<AssignmentPriority>(PriorityFilter, ignoreCase: true, out var priority)
+                && Enum.IsDefined(priority))
+            {
+                filtered = filtered.Where(assignment => assignment.Priority == priority);
+            }
+
+            if (Enum.TryParse<AssignmentStatus>(StatusFilter, ignoreCase: true, out var status)
+                && Enum.IsDefined(status))
+            {
+                filtered = filtered.Where(assignment => assignment.Status == status);
+            }
+
+            return filtered.ToList();
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {
