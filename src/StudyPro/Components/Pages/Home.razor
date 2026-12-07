@@ -79,6 +79,35 @@
             </div>
         </section>
 
+        <section class="my-assignments" aria-labelledby="overdue-heading">
+            <div class="assignments-title-row">
+                <h2 id="overdue-heading">Overdue assignments</h2>
+                <span class="total-count">@OverdueAssignments.Count()</span>
+            </div>
+            @if (!OverdueAssignments.Any())
+            {
+                <div class="assignments-empty" role="status">You have no overdue assignments.</div>
+            }
+            else
+            {
+                <div class="assignments-table-wrap">
+                    <table class="assignments-table">
+                        <thead><tr><th scope="col">Assignment</th><th scope="col">Due date</th><th scope="col">Status</th></tr></thead>
+                        <tbody>
+                            @foreach (var assignment in OverdueAssignments)
+                            {
+                                <tr>
+                                    <td><span class="assignment-name">@assignment.Title</span><span class="assignment-course">@assignment.Course</span></td>
+                                    <td><span class="due-date due-date--overdue">@assignment.DueDate.ToString("ddd, MMM d", CultureInfo.InvariantCulture)</span><span class="due-relative due-relative--overdue">@DueDescription(assignment)</span></td>
+                                    <td><span class="status-badge status-badge--@assignment.Status.ToString().ToLowerInvariant()">@FormatStatus(assignment.Status)</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
         <section class="my-assignments" aria-labelledby="my-assignments-heading">
             <div class="assignments-title-row">
                 <h2 id="my-assignments-heading">My Assignments</h2>
@@ -138,6 +167,33 @@
                 </div>
             }
         </section>
+
+        <section class="my-assignments" aria-labelledby="recently-completed-heading">
+            <div class="assignments-title-row">
+                <h2 id="recently-completed-heading">Recently completed</h2>
+            </div>
+            @if (!RecentlyCompletedAssignments.Any())
+            {
+                <div class="assignments-empty" role="status">No completed assignments yet.</div>
+            }
+            else
+            {
+                <div class="assignments-table-wrap">
+                    <table class="assignments-table">
+                        <thead><tr><th scope="col">Assignment</th><th scope="col">Completed</th></tr></thead>
+                        <tbody>
+                            @foreach (var assignment in RecentlyCompletedAssignments)
+                            {
+                                <tr>
+                                    <td><span class="assignment-name">@assignment.Title</span><span class="assignment-course">@assignment.Course</span></td>
+                                    <td>@(assignment.CompletedAt?.ToLocalTime().ToString("MMM d, yyyy") ?? "Date unavailable")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
     }
 </div>
 
@@ -158,13 +214,30 @@
 
     private IEnumerable<Assignment> UpcomingAssignments =>
         (_assignments ?? Array.Empty<Assignment>())
-        .Where(assignment => assignment.Status != AssignmentStatus.Completed)
-        .Where(assignment =>
-            string.IsNullOrWhiteSpace(SearchText)
-            || assignment.Title.Contains(SearchText, StringComparison.OrdinalIgnoreCase)
-            || assignment.Course.Contains(SearchText, StringComparison.OrdinalIgnoreCase))
+        .Where(assignment => assignment.Status != AssignmentStatus.Completed
+            && assignment.DueDate.Date >= DateTime.Today
+            && assignment.DueDate.Date <= DateTime.Today.AddDays(7))
+        .Where(MatchesSearch)
         .OrderBy(assignment => assignment.DueDate)
         .Take(5);
+
+    private IEnumerable<Assignment> OverdueAssignments =>
+        (_assignments ?? Array.Empty<Assignment>())
+        .Where(IsOverdue)
+        .Where(MatchesSearch)
+        .OrderBy(assignment => assignment.DueDate);
+
+    private IEnumerable<Assignment> RecentlyCompletedAssignments =>
+        (_assignments ?? Array.Empty<Assignment>())
+        .Where(assignment => assignment.Status == AssignmentStatus.Completed)
+        .Where(MatchesSearch)
+        .OrderByDescending(assignment => assignment.CompletedAt ?? assignment.CreatedAt)
+        .Take(5);
+
+    private bool MatchesSearch(Assignment assignment) =>
+        string.IsNullOrWhiteSpace(SearchText)
+        || assignment.Title.Contains(SearchText, StringComparison.OrdinalIgnoreCase)
+        || assignment.Course.Contains(SearchText, StringComparison.OrdinalIgnoreCase);
 
     private string WeekRange
     {

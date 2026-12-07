@@ -77,6 +77,44 @@
         }
         else
         {
+            @if (UpcomingAssignments.Count > 0)
+            {
+                <section class="mb-4" aria-labelledby="upcoming-heading">
+                    <h2 id="upcoming-heading" class="h4">Upcoming work <span class="text-muted fs-6">(next 7 days)</span></h2>
+                    <ul class="list-group">
+                        @foreach (var assignment in UpcomingAssignments)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-start gap-3">
+                                <div>
+                                    <a class="fw-semibold" href="/assignments/@assignment.Id/edit">@assignment.Title</a>
+                                    <div class="small text-muted">@assignment.Course</div>
+                                </div>
+                                <span class="badge text-bg-primary text-nowrap">@assignment.DueDate.ToString("MMM d, yyyy") · Upcoming</span>
+                            </li>
+                        }
+                    </ul>
+                </section>
+            }
+
+            @if (OverdueAssignments.Count > 0)
+            {
+                <section class="mb-4" aria-labelledby="overdue-heading">
+                    <h2 id="overdue-heading" class="h4">Overdue</h2>
+                    <ul class="list-group">
+                        @foreach (var assignment in OverdueAssignments)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-start gap-3">
+                                <div>
+                                    <a class="fw-semibold" href="/assignments/@assignment.Id/edit">@assignment.Title</a>
+                                    <div class="small text-muted">@assignment.Course</div>
+                                </div>
+                                <span class="badge text-bg-danger text-nowrap">@assignment.DueDate.ToString("MMM d, yyyy") · Overdue</span>
+                            </li>
+                        }
+                    </ul>
+                </section>
+            }
+
             <p class="text-muted" role="status">Showing @FilteredAssignments.Count of @_assignments.Count assignments.</p>
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
@@ -99,7 +137,17 @@
                                     <div class="text-muted small">@assignment.Description</div>
                                 </td>
                                 <td>@assignment.Course</td>
-                                <td>@assignment.DueDate.ToString("MMM d, yyyy")</td>
+                                <td>
+                                    @assignment.DueDate.ToString("MMM d, yyyy")
+                                    @if (IsOverdue(assignment))
+                                    {
+                                        <span class="badge text-bg-danger ms-1">Overdue</span>
+                                    }
+                                    else if (IsUpcoming(assignment))
+                                    {
+                                        <span class="badge text-bg-primary ms-1">Upcoming</span>
+                                    }
+                                </td>
                                 <td>@assignment.Priority</td>
                                 <td>@FormatStatus(assignment.Status)</td>
                                 <td class="text-end text-nowrap">
@@ -122,6 +170,7 @@
     [SupplyParameterFromQuery(Name = "status")] public string? StatusFilter { get; set; }
 
     private IReadOnlyList<Assignment>? _assignments;
+    private DateTime Today => DateTime.Today;
     private IReadOnlyList<string> CourseOptions => _assignments?
         .Select(assignment => assignment.Course)
         .Where(course => !string.IsNullOrWhiteSpace(course))
@@ -160,6 +209,26 @@
             return filtered.ToList();
         }
     }
+
+    private IReadOnlyList<Assignment> UpcomingAssignments => FilteredAssignments
+        .Where(assignment => assignment.Status != AssignmentStatus.Completed
+            && assignment.DueDate.Date >= Today
+            && assignment.DueDate.Date <= Today.AddDays(7))
+        .OrderBy(assignment => assignment.DueDate)
+        .ToArray();
+
+    private IReadOnlyList<Assignment> OverdueAssignments => FilteredAssignments
+        .Where(IsOverdue)
+        .OrderBy(assignment => assignment.DueDate)
+        .ToArray();
+
+    private bool IsOverdue(Assignment assignment) =>
+        assignment.Status != AssignmentStatus.Completed && assignment.DueDate.Date < Today;
+
+    private bool IsUpcoming(Assignment assignment) =>
+        assignment.Status != AssignmentStatus.Completed
+        && assignment.DueDate.Date >= Today
+        && assignment.DueDate.Date <= Today.AddDays(7);
 
     protected override async Task OnInitializedAsync()
     {

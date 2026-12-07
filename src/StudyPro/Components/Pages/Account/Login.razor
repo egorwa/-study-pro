@@ -1,6 +1,8 @@
 @page "/account/login"
 @attribute [AllowAnonymous]
+@rendermode InteractiveServer
 @inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
 @inject NavigationManager Nav
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
@@ -73,8 +75,16 @@
     private async Task Submit()
     {
         Input.GeneralError = null;
+        var email = Input.Email.Trim();
+        var user = await UserManager.FindByEmailAsync(email);
+        if (user is null)
+        {
+            Input.GeneralError = "Invalid email or password.";
+            return;
+        }
+
         var result = await SignInManager.PasswordSignInAsync(
-            Input.Email.Trim(), Input.Password, Input.RememberMe, lockoutOnFailure: true);
+            user, Input.Password, Input.RememberMe, lockoutOnFailure: true);
 
         if (result.Succeeded)
         {

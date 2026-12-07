@@ -41,6 +41,8 @@ public class Assignment
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
+    public DateTime? CompletedAt { get; set; }
+
     [Required]
     public string UserId { get; set; } = string.Empty;
 
