@@ -231,6 +231,9 @@ namespace StudyPro.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Course")
                         .IsRequired()
                         .HasMaxLength(100)

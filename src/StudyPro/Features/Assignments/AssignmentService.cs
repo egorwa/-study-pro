@@ -51,6 +51,7 @@ public sealed class AssignmentService(ApplicationDbContext db) : IAssignmentServ
             DueDate = input.DueDate!.Value.Date,
             Priority = input.Priority,
             Status = input.Status,
+            CompletedAt = input.Status == AssignmentStatus.Completed ? DateTime.UtcNow : null,
             UserId = userId
         });
 
@@ -77,6 +78,9 @@ public sealed class AssignmentService(ApplicationDbContext db) : IAssignmentServ
         assignment.Description = input.Description.Trim();
         assignment.DueDate = input.DueDate!.Value.Date;
         assignment.Priority = input.Priority;
+        assignment.CompletedAt = input.Status == AssignmentStatus.Completed
+            ? assignment.Status == AssignmentStatus.Completed ? assignment.CompletedAt : DateTime.UtcNow
+            : null;
         assignment.Status = input.Status;
 
         await db.SaveChangesAsync(cancellationToken);

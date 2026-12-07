@@ -69,6 +69,7 @@ public sealed class AssignmentsController : ControllerBase
             DueDate = input.DueDate!.Value,
             Priority = input.Priority,
             Status = input.Status,
+            CompletedAt = input.Status == AssignmentStatus.Completed ? DateTime.UtcNow : null,
             UserId = userId
         };
 
@@ -97,6 +98,9 @@ public sealed class AssignmentsController : ControllerBase
         assignment.Description = input.Description.Trim();
         assignment.DueDate = input.DueDate!.Value;
         assignment.Priority = input.Priority;
+        assignment.CompletedAt = input.Status == AssignmentStatus.Completed
+            ? assignment.Status == AssignmentStatus.Completed ? assignment.CompletedAt : DateTime.UtcNow
+            : null;
         assignment.Status = input.Status;
 
         await _db.SaveChangesAsync(cancellationToken);

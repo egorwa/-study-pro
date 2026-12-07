@@ -1,7 +1,6 @@
 @page "/account/register"
 @attribute [AllowAnonymous]
 @inject UserManager<ApplicationUser> UserManager
-@inject SignInManager<ApplicationUser> SignInManager
 @inject NavigationManager Nav
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
@@ -120,7 +119,6 @@
             return;
         }
 
-        await SignInManager.SignInAsync(user, isPersistent: false);
-        Nav.NavigateTo("/overview", forceLoad: true);
+        Nav.NavigateTo("/account/login?registered=true", forceLoad: true);
     }
 }
