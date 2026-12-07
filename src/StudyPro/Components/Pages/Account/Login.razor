@@ -1,0 +1,106 @@
+@page "/account/login"
+@attribute [AllowAnonymous]
+@rendermode InteractiveServer
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@inject NavigationManager Nav
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>Sign in</PageTitle>
+
+<section class="auth-page auth-page--login">
+    <AuthPromoPanel />
+
+    <div class="auth-panel">
+        <header class="auth-panel-top">
+            <span>New to StudyPro?</span>
+            <a href="/account/register">Create an account</a>
+        </header>
+
+        <div class="auth-card">
+            <header class="auth-heading">
+                <h1>Welcome back.</h1>
+                <p>Pick up where you left off. You’ve got this.</p>
+            </header>
+
+            <FormAlert Message="@Input.GeneralError" />
+
+            <EditForm Model="Input" method="post" OnValidSubmit="Submit" FormName="login" Enhance class="auth-form">
+                <DataAnnotationsValidator />
+
+                <FormField TValue="string" Label="Email address" For="() => Input.Email">
+                    <InputText @bind-Value="Input.Email" type="email" autocomplete="username" placeholder="you@school.edu" class="form-control" />
+                </FormField>
+
+                <PasswordField Label="Password"
+                               InputId="Login_Password"
+                               For="() => Input.Password"
+                               @bind-Value="Input.Password"
+                               Autocomplete="current-password" />
+
+                <div class="login-options">
+                    <div class="form-check">
+                        <InputCheckbox id="RememberMe" @bind-Value="Input.RememberMe" class="form-check-input" />
+                        <label for="RememberMe" class="form-check-label">Remember me</label>
+                    </div>
+                </div>
+
+                <div class="auth-actions">
+                    <button type="submit" class="btn btn-primary">Log in</button>
+                </div>
+            </EditForm>
+
+            <div class="auth-divider"><span>or</span></div>
+            <a href="/account/register" class="btn auth-secondary-link">Sign up</a>
+        </div>
+    </div>
+</section>
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        var authenticationState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        if (authenticationState.User.Identity?.IsAuthenticated == true)
+        {
+            Nav.NavigateTo("/", forceLoad: true);
+        }
+    }
+
+    [SupplyParameterFromForm(FormName = "login")]
+    public LoginInput Input { get; set; } = new();
+
+    [SupplyParameterFromQuery(Name = "returnUrl")]
+    public string? ReturnUrl { get; set; }
+
+    private async Task Submit()
+    {
+        Input.GeneralError = null;
+        var email = Input.Email.Trim();
+        var user = await UserManager.FindByEmailAsync(email);
+        if (user is null)
+        {
+            Input.GeneralError = "Invalid email or password.";
+            return;
+        }
+
+        var result = await SignInManager.PasswordSignInAsync(
+            user, Input.Password, Input.RememberMe, lockoutOnFailure: true);
+
+        if (result.Succeeded)
+        {
+            Nav.NavigateTo(IsSafeLocalReturnUrl(ReturnUrl) ? ReturnUrl! : "/", forceLoad: true);
+            return;
+        }
+
+        Input.GeneralError = result.IsLockedOut
+            ? "This account is temporarily locked. Please try again later."
+            : "Invalid email or password.";
+    }
+
+    private static bool IsSafeLocalReturnUrl(string? value) =>
+        !string.IsNullOrWhiteSpace(value)
+        && value.StartsWith("/", StringComparison.Ordinal)
+        && !value.StartsWith("//", StringComparison.Ordinal)
+        && !value.StartsWith("/\\", StringComparison.Ordinal)
+        && !value.Contains('\\');
+}

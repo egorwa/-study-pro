@@ -31,11 +31,15 @@ From the repository root, run:
 
 ```powershell
 dotnet restore
+dotnet tool restore
+dotnet ef database update --project src/StudyPro/StudyPro.csproj --startup-project src/StudyPro/StudyPro.csproj
 dotnet build
 dotnet run --project src/StudyPro/StudyPro.csproj
 ```
 
 Open the HTTPS or HTTP address displayed in the terminal.
+
+The application uses SQLite locally. The EF Core migration creates the Identity tables and the assignments table in `studypro.db`.
 
 ## Development Workflow
 

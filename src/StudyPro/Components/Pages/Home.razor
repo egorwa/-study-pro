@@ -1,23 +1,185 @@
-﻿@page "/"
-@using Microsoft.EntityFrameworkCore
-@using StudyPro.Data
-@using StudyPro.Models
-@inject StudyProContext Db
-@rendermode InteractiveServer
+@page "/"
+@attribute [Authorize]
+@using System.Security.Claims
+@inject IAssignmentService Assignments
+@inject NavigationManager Navigation
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Dashboard | StudyPro</PageTitle>
 
-@if (tasks is not null)
-{
-    <p>Loaded @tasks.Count tasks from SQLite.</p>
-}
+<main class="container py-4">
+    <header class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div>
+            <p class="text-uppercase text-muted small mb-1">StudyPro</p>
+            <h1 class="mb-0">Your dashboard</h1>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-primary" href="/assignments/create">Create assignment</a>
+            <a class="btn btn-outline-primary" href="/assignments">Manage assignments</a>
+        </div>
+    </header>
+
+    @if (_assignments is null)
+    {
+        <p role="status">Loading your assignments…</p>
+    }
+    else
+    {
+        <section class="mb-4" aria-labelledby="status-heading">
+            <h2 id="status-heading" class="h4">Assignment status</h2>
+            <div class="row row-cols-1 row-cols-md-3 g-3">
+                <div class="col">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h3 class="h6 text-muted">Not started</h3>
+                            <p class="display-6 mb-0">@CountByStatus(AssignmentStatus.NotStarted)</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h3 class="h6 text-muted">In progress</h3>
+                            <p class="display-6 mb-0">@CountByStatus(AssignmentStatus.InProgress)</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h3 class="h6 text-muted">Completed</h3>
+                            <p class="display-6 mb-0">@CountByStatus(AssignmentStatus.Completed)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="row g-4">
+            <section class="col-12 col-lg-6" aria-labelledby="upcoming-heading">
+                <h2 id="upcoming-heading" class="h4">Upcoming <span class="text-muted fs-6">(next 7 days)</span></h2>
+                @if (UpcomingAssignments.Count == 0)
+                {
+                    <p class="text-muted">No incomplete assignments are due in the next 7 days.</p>
+                }
+                else
+                {
+                    <ul class="list-group">
+                        @foreach (var assignment in UpcomingAssignments)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-start gap-3">
+                                <div>
+                                    <a class="fw-semibold" href="/assignments/@assignment.Id/edit">@assignment.Title</a>
+                                    <div class="small text-muted">@assignment.Course</div>
+                                </div>
+                                <span class="badge text-bg-primary text-nowrap">
+                                    Upcoming · @assignment.DueDate.ToString("MMM d")
+                                </span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+
+            <section class="col-12 col-lg-6" aria-labelledby="overdue-heading">
+                <h2 id="overdue-heading" class="h4">Overdue</h2>
+                @if (OverdueAssignments.Count == 0)
+                {
+                    <p class="text-muted">You have no overdue assignments.</p>
+                }
+                else
+                {
+                    <ul class="list-group">
+                        @foreach (var assignment in OverdueAssignments)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-start gap-3">
+                                <div>
+                                    <a class="fw-semibold" href="/assignments/@assignment.Id/edit">@assignment.Title</a>
+                                    <div class="small text-muted">@assignment.Course</div>
+                                </div>
+                                <span class="badge text-bg-danger text-nowrap">
+                                    Overdue · @assignment.DueDate.ToString("MMM d")
+                                </span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+
+            <section class="col-12" aria-labelledby="recent-heading">
+                <h2 id="recent-heading" class="h4">Recently completed</h2>
+                @if (RecentlyCompletedAssignments.Count == 0)
+                {
+                    <p class="text-muted">No completed assignments yet.</p>
+                }
+                else
+                {
+                    <ul class="list-group">
+                        @foreach (var assignment in RecentlyCompletedAssignments)
+                        {
+                            <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <div>
+                                    <a class="fw-semibold" href="/assignments/@assignment.Id/edit">@assignment.Title</a>
+                                    <span class="text-muted">· @assignment.Course</span>
+                                </div>
+                                @if (assignment.CompletedAt is DateTime completedAt)
+                                {
+                                    <span class="small text-muted">
+                                        Completed @completedAt.ToLocalTime().ToString("MMM d, yyyy")
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="small text-muted">Completion date unavailable</span>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+        </div>
+    }
+</main>
 
 @code {
-    private List<StudyTask>? tasks;
+    [CascadingParameter] public HttpContext HttpContext { get; set; } = default!;
+
+    private IReadOnlyList<Assignment>? _assignments;
+    private DateTime _today;
+
+    private IReadOnlyList<Assignment> UpcomingAssignments => _assignments?
+        .Where(assignment =>
+            assignment.Status != AssignmentStatus.Completed &&
+            assignment.DueDate.Date >= _today &&
+            assignment.DueDate.Date <= _today.AddDays(7))
+        .OrderBy(assignment => assignment.DueDate)
+        .ToArray() ?? Array.Empty<Assignment>();
+
+    private IReadOnlyList<Assignment> OverdueAssignments => _assignments?
+        .Where(assignment =>
+            assignment.Status != AssignmentStatus.Completed &&
+            assignment.DueDate.Date < _today)
+        .OrderBy(assignment => assignment.DueDate)
+        .ToArray() ?? Array.Empty<Assignment>();
+
+    private IReadOnlyList<Assignment> RecentlyCompletedAssignments => _assignments?
+        .Where(assignment => assignment.Status == AssignmentStatus.Completed)
+        .OrderByDescending(assignment => assignment.CompletedAt ?? assignment.CreatedAt)
+        .Take(5)
+        .ToArray() ?? Array.Empty<Assignment>();
 
     protected override async Task OnInitializedAsync()
     {
-        tasks = await Db.StudyTasks.OrderBy(t => t.Id).ToListAsync();
-    }
-}
+        _today = DateTime.Today;
+        var userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            Navigation.NavigateTo("/account/login");
+            return;
+        }
 
+        _assignments = await Assignments.GetMineAsync(userId);
+    }
+
+    private int CountByStatus(AssignmentStatus status) =>
+        _assignments?.Count(assignment => assignment.Status == status) ?? 0;
+}

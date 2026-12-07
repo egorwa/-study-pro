@@ -1,6 +1,7 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
+@inject NavigationManager Navigation
 
-<div class="page">
+<div class="page @(IsAuthPage ? "page--auth" : string.Empty)">
     <div class="sidebar">
         <NavMenu />
     </div>
@@ -15,6 +16,18 @@
         </article>
     </main>
 </div>
+
+@code {
+    private bool IsAuthPage
+    {
+        get
+        {
+            var route = Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', 2)[0];
+            return route.Equals("account/login", StringComparison.OrdinalIgnoreCase)
+                || route.Equals("account/register", StringComparison.OrdinalIgnoreCase);
+        }
+    }
+}
 
 <div id="blazor-error-ui">
     An unhandled error has occurred.
