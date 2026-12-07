@@ -1,6 +1,5 @@
 @page "/account/login"
 @attribute [AllowAnonymous]
-@rendermode InteractiveServer
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
 @inject NavigationManager Nav
@@ -23,6 +22,10 @@
                 <p>Pick up where you left off. You’ve got this.</p>
             </header>
 
+            @if (Registered)
+            {
+                <FormAlert Message="Your account was created. Please log in." Variant="success" />
+            }
             <FormAlert Message="@Input.GeneralError" />
 
             <EditForm Model="Input" method="post" OnValidSubmit="Submit" FormName="login" Enhance class="auth-form">
@@ -71,6 +74,9 @@
 
     [SupplyParameterFromQuery(Name = "returnUrl")]
     public string? ReturnUrl { get; set; }
+
+    [SupplyParameterFromQuery(Name = "registered")]
+    public bool Registered { get; set; }
 
     private async Task Submit()
     {
