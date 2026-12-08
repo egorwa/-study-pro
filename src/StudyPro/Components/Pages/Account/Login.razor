@@ -28,7 +28,7 @@
             }
             <FormAlert Message="@Input.GeneralError" />
 
-            <EditForm Model="Input" method="post" OnValidSubmit="Submit" FormName="login" Enhance class="auth-form">
+            <EditForm Model="Input" method="post" OnValidSubmit="Submit" FormName="login" class="auth-form">
                 <DataAnnotationsValidator />
 
                 <FormField TValue="string" Label="Email address" InputId="login-email" For="() => Input.Email">

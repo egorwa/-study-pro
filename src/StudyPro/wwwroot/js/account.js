@@ -5,8 +5,12 @@ window.accountHelpers = {
         const showing = el.type === 'password';
         el.type = showing ? 'text' : 'password';
         button.setAttribute('aria-label', showing ? 'Hide password' : 'Show password');
+        button.setAttribute('title', showing ? 'Hide password' : 'Show password');
         button.setAttribute('aria-pressed', String(showing));
-        button.textContent = showing ? 'Hide' : 'Show';
+        const showIcon = button.querySelector('[data-password-show-icon]');
+        const hideIcon = button.querySelector('[data-password-hide-icon]');
+        if (showIcon) showIcon.hidden = showing;
+        if (hideIcon) hideIcon.hidden = !showing;
     },
     checkStrength(inputId) {
         const pwd = document.getElementById(inputId);
