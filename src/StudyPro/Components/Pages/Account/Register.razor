@@ -23,7 +23,7 @@
 
             <FormAlert Message="@Input.GeneralError" />
 
-            <EditForm Model="Input" method="post" OnValidSubmit="Submit" FormName="register" Enhance class="auth-form auth-form--register">
+            <EditForm Model="Input" method="post" OnValidSubmit="Submit" FormName="register" class="auth-form auth-form--register">
                 <DataAnnotationsValidator />
 
                 <FormField TValue="string" Label="First name" InputId="register-first-name" For="() => Input.Name">

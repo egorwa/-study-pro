@@ -19,7 +19,7 @@
     else
     {
         <p>Are you sure you want to delete <strong>@_title</strong>?</p>
-        <EditForm Model="_formModel" method="post" OnValidSubmit="ConfirmDelete" FormName="delete-assignment" Enhance>
+        <EditForm Model="_formModel" method="post" OnValidSubmit="ConfirmDelete" FormName="delete-assignment">
             <button class="btn btn-danger" type="submit">Delete assignment</button>
             <a class="btn btn-link" href="/assignments">Cancel</a>
         </EditForm>
@@ -73,6 +73,6 @@
             return;
         }
 
-        Navigation.NavigateTo("/assignments");
+        Navigation.NavigateTo("/assignments", forceLoad: true);
     }
 }

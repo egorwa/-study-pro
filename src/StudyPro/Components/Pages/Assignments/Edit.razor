@@ -19,7 +19,7 @@
     }
     else
     {
-        <EditForm Model="Input" method="post" OnValidSubmit="Submit" FormName="edit-assignment" Enhance>
+        <EditForm Model="Input" method="post" OnValidSubmit="Submit" FormName="edit-assignment">
             <DataAnnotationsValidator />
             <div role="alert" aria-live="assertive">
                 <ValidationSummary class="text-danger mb-3" />
@@ -123,6 +123,6 @@
             return;
         }
 
-        Navigation.NavigateTo("/assignments");
+        Navigation.NavigateTo("/assignments", forceLoad: true);
     }
 }
