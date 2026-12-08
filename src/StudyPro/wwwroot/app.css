@@ -187,11 +187,25 @@ h1 {
 
 .btn-password-toggle {
     min-height: 2.9rem;
+    min-width: 2.9rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     color: #60718d;
     background: #f8faff;
     border-color: #d9e2ef;
     border-top-right-radius: 0.72rem;
     border-bottom-right-radius: 0.72rem;
+}
+
+.btn-password-toggle:focus {
+    border-color: #83a8f7;
+    box-shadow: 0 0 0 0.22rem rgba(53, 104, 223, 0.14);
+}
+
+.password-eye-icon {
+    width: 1.15rem;
+    height: 1.15rem;
 }
 
 .form-check {
