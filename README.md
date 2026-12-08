@@ -63,6 +63,14 @@ dotnet run --no-launch-profile --project src/StudyPro/StudyPro.csproj --urls htt
 
 The application uses ConnectionStrings:DefaultConnection from configuration. Locally, it defaults to Data Source=studypro.db. Keep database files and credentials out of Git.
 
+## Run automated tests
+
+Run the test suite from the repository root:
+
+~~~powershell
+dotnet test tests/StudyPro.Tests/StudyPro.Tests.csproj
+~~~
+
 ## User guide
 
 See [docs/user-guide.md](docs/user-guide.md) for basic instructions on starting and using the application.
