@@ -26,26 +26,26 @@
             <EditForm Model="Input" method="post" OnValidSubmit="Submit" FormName="register" Enhance class="auth-form auth-form--register">
                 <DataAnnotationsValidator />
 
-                <FormField TValue="string" Label="First name" For="() => Input.Name">
-                    <InputText @bind-Value="Input.Name" class="form-control" />
+                <FormField TValue="string" Label="First name" InputId="register-first-name" For="() => Input.Name">
+                    <InputText id="register-first-name" @bind-Value="Input.Name" class="form-control" aria-describedby="register-first-name-error" />
                 </FormField>
 
-                <FormField TValue="string" Label="Last name" For="() => Input.LastName">
-                    <InputText @bind-Value="Input.LastName" class="form-control" />
+                <FormField TValue="string" Label="Last name" InputId="register-last-name" For="() => Input.LastName">
+                    <InputText id="register-last-name" @bind-Value="Input.LastName" class="form-control" aria-describedby="register-last-name-error" />
                 </FormField>
 
-                <FormField TValue="DateTime" Label="Date of birth" For="() => Input.Dob"
+                <FormField TValue="DateTime" Label="Date of birth" InputId="register-dob" For="() => Input.Dob"
                            CustomError="@Input.FieldErrors.GetValueOrDefault(nameof(RegisterInput.Dob))">
-                    <InputDate @bind-Value="Input.Dob" class="form-control" />
+                    <InputDate id="register-dob" @bind-Value="Input.Dob" class="form-control" aria-describedby="register-dob-error" />
                 </FormField>
 
-                <FormField TValue="string" Label="Email" For="() => Input.Email"
+                <FormField TValue="string" Label="Email" InputId="register-email" For="() => Input.Email"
                            CustomError="@Input.FieldErrors.GetValueOrDefault(nameof(RegisterInput.Email))">
-                    <InputText @bind-Value="Input.Email" type="email" autocomplete="username" class="form-control" />
+                    <InputText id="register-email" @bind-Value="Input.Email" type="email" autocomplete="username" class="form-control" aria-describedby="register-email-error" />
                 </FormField>
 
-                <FormField TValue="string" Label="Phone (optional)" For="() => Input.Phone">
-                    <InputText @bind-Value="Input.Phone" class="form-control" />
+                <FormField TValue="string" Label="Phone (optional)" InputId="register-phone" For="() => Input.Phone">
+                    <InputText id="register-phone" @bind-Value="Input.Phone" class="form-control" aria-describedby="register-phone-error" />
                 </FormField>
 
                 <PasswordField Label="Password"
@@ -59,6 +59,7 @@
                                InputId="Input_ConfirmPassword"
                                For="() => Input.ConfirmPassword"
                                @bind-Value="Input.ConfirmPassword"
+                               ShowMatchMessage="true"
                                OnInputJs="accountHelpers.checkMatch('Input_Password', 'Input_ConfirmPassword');" />
 
                 <div class="auth-actions">

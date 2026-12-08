@@ -1,0 +1,93 @@
+@page "/planner"
+@attribute [Authorize]
+@using System.Globalization
+@using System.Security.Claims
+@using StudyPro.Models
+@inject IAssignmentService Assignments
+@inject NavigationManager Navigation
+
+<PageTitle>Study planner</PageTitle>
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div>
+            <p class="text-uppercase text-muted small mb-1">StudyPro</p>
+            <h1 class="mb-0">Study planner</h1>
+        </div>
+        <a class="btn btn-primary" href="/assignments/create">Add assignment</a>
+    </div>
+
+    <p class="text-muted">A timeline of your overdue work and assignments due in the next 30 days.</p>
+
+    @if (_assignments is null)
+    {
+        <p role="status">Loading your planner…</p>
+    }
+    else if (_timeline.Count == 0)
+    {
+        <div class="alert alert-info" role="status">No open assignments are due in this planner period.</div>
+    }
+    else
+    {
+        <div class="list-group" aria-label="Assignments organized by due date">
+            @foreach (var item in _timeline)
+            {
+                <article class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-3">
+                    <div>
+                        <p class="small text-muted mb-1">@item.DateLabel · @item.Course</p>
+                        <a class="fw-semibold" href="/assignments/@item.Id/edit">@item.Title</a>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <span class="badge text-bg-light">@FormatStatus(item.Status)</span>
+                        <span class="badge @(item.IsOverdue ? "text-bg-danger" : "text-bg-primary")">
+                            @(item.IsOverdue ? "Overdue" : "Due soon")
+                        </span>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [CascadingParameter] public HttpContext HttpContext { get; set; } = default!;
+
+    private IReadOnlyList<StudyPlannerItem> _timeline = [];
+    private IReadOnlyList<Assignment>? _assignments;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            Navigation.NavigateTo("/account/login");
+            return;
+        }
+
+        _assignments = await Assignments.GetMineAsync(userId);
+        var today = DateTime.Today;
+        _timeline = _assignments
+            .Where(item => item.Status != AssignmentStatus.Completed
+                && (item.DueDate.Date < today || item.DueDate.Date <= today.AddDays(30)))
+            .OrderBy(item => item.DueDate)
+            .Select(item => new StudyPlannerItem(
+                item.Id,
+                item.Title,
+                item.Course,
+                item.Status,
+                item.DueDate.ToString("ddd, MMM d, yyyy", CultureInfo.InvariantCulture),
+                item.DueDate.Date < today))
+            .ToList();
+    }
+
+    private static string FormatStatus(AssignmentStatus status) => status switch
+    {
+        AssignmentStatus.NotStarted => "Not started",
+        AssignmentStatus.InProgress => "In progress",
+        AssignmentStatus.Completed => "Completed",
+        _ => status.ToString()
+    };
+
+    private sealed record StudyPlannerItem(
+        int Id, string Title, string Course, AssignmentStatus Status, string DateLabel, bool IsOverdue);
+}

@@ -1,0 +1,166 @@
+@page "/notes"
+@attribute [Authorize]
+@using Microsoft.EntityFrameworkCore
+@using System.Globalization
+@using System.Security.Claims
+@using StudyPro.Features.Notes
+@inject ApplicationDbContext Db
+@inject NavigationManager Navigation
+
+<PageTitle>My notes</PageTitle>
+
+<div class="container py-4">
+    <div class="mb-4">
+        <p class="text-uppercase text-muted small mb-1">StudyPro</p>
+        <h1 class="mb-0">My notes</h1>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(_message))
+    {
+        <div class="alert alert-success" role="status">@_message</div>
+    }
+
+    <section class="card card-body mb-4" aria-labelledby="note-form-heading">
+        <h2 id="note-form-heading" class="h4">@(Input.Id == 0 ? "Add a note" : "Edit note")</h2>
+        <EditForm Model="Input" method="post" OnValidSubmit="SaveNoteAsync" FormName="study-note-form" Enhance>
+            <DataAnnotationsValidator />
+            <div role="alert" aria-live="assertive">
+                <ValidationSummary class="text-danger mb-3" />
+            </div>
+            <input type="hidden" name="Input.Id" value="@Input.Id" />
+            <div class="mb-3">
+                <label class="form-label" for="note-title">Title</label>
+                <InputText id="note-title" class="form-control" @bind-Value="Input.Title" maxlength="100" aria-describedby="note-title-error" />
+                <div id="note-title-error" class="text-danger small" aria-live="polite"><ValidationMessage For="() => Input.Title" /></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="note-content">Note</label>
+                <InputTextArea id="note-content" class="form-control" rows="5" @bind-Value="Input.Content" maxlength="4000" aria-describedby="note-content-error" />
+                <div id="note-content-error" class="text-danger small" aria-live="polite"><ValidationMessage For="() => Input.Content" /></div>
+            </div>
+            <button class="btn btn-primary" type="submit">@(Input.Id == 0 ? "Save note" : "Update note")</button>
+            @if (Input.Id != 0)
+            {
+                <a class="btn btn-link" href="/notes">Cancel</a>
+            }
+        </EditForm>
+    </section>
+
+    <section aria-labelledby="saved-notes-heading">
+        <h2 id="saved-notes-heading" class="h4 mb-3">Saved notes</h2>
+        @if (_notes is null)
+        {
+            <p role="status">Loading notes…</p>
+        }
+        else if (_notes.Count == 0)
+        {
+            <div class="alert alert-info" role="status">You haven't saved any notes yet.</div>
+        }
+        else
+        {
+            <div class="row g-3">
+                @foreach (var note in _notes)
+                {
+                    <div class="col-12 col-lg-6">
+                        <article class="card h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between gap-3">
+                                    <h3 class="h5">@note.Title</h3>
+                                    <small class="text-muted text-nowrap">Updated @note.UpdatedAt.ToLocalTime().ToString("MMM d, yyyy", CultureInfo.InvariantCulture)</small>
+                                </div>
+                                <p class="mb-3" style="white-space: pre-wrap">@note.Content</p>
+                                <a class="btn btn-sm btn-outline-primary" href="/notes?edit=@note.Id">Edit</a>
+                                <form method="post" action="/notes/@note.Id/delete" class="d-inline">
+                                    <AntiforgeryToken />
+                                    <button class="btn btn-sm btn-outline-danger ms-1" type="submit">Delete</button>
+                                </form>
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+</div>
+
+@code {
+    [CascadingParameter] public HttpContext HttpContext { get; set; } = default!;
+    [SupplyParameterFromQuery(Name = "edit")] public int? EditId { get; set; }
+    [SupplyParameterFromForm(FormName = "study-note-form")]
+    public StudyNoteInput Input { get; set; } = new();
+
+    private IReadOnlyList<StudyNote>? _notes;
+    private string? _message;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            Navigation.NavigateTo("/account/login");
+            return;
+        }
+
+        if (HttpMethods.IsGet(HttpContext.Request.Method) && EditId is > 0)
+        {
+            var noteToEdit = await Db.StudyNotes.AsNoTracking()
+                .SingleOrDefaultAsync(note => note.Id == EditId && note.UserId == userId);
+            if (noteToEdit is not null)
+            {
+                Input = new StudyNoteInput
+                {
+                    Id = noteToEdit.Id,
+                    Title = noteToEdit.Title,
+                    Content = noteToEdit.Content
+                };
+            }
+        }
+
+        _notes = await Db.StudyNotes.AsNoTracking()
+            .Where(note => note.UserId == userId)
+            .OrderByDescending(note => note.UpdatedAt)
+            .ToListAsync();
+    }
+
+    private async Task SaveNoteAsync()
+    {
+        var userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            Navigation.NavigateTo("/account/login");
+            return;
+        }
+
+        if (Input.Id == 0)
+        {
+            Db.StudyNotes.Add(new StudyNote
+            {
+                Title = Input.Title.Trim(),
+                Content = Input.Content.Trim(),
+                UserId = userId
+            });
+            _message = "Note saved.";
+        }
+        else
+        {
+            var note = await Db.StudyNotes.SingleOrDefaultAsync(item => item.Id == Input.Id && item.UserId == userId);
+            if (note is null)
+            {
+                _message = "Note not found.";
+                return;
+            }
+
+            note.Title = Input.Title.Trim();
+            note.Content = Input.Content.Trim();
+            note.UpdatedAt = DateTime.UtcNow;
+            _message = "Note updated.";
+        }
+
+        await Db.SaveChangesAsync();
+        Input = new StudyNoteInput();
+        _notes = await Db.StudyNotes.AsNoTracking()
+            .Where(note => note.UserId == userId)
+            .OrderByDescending(note => note.UpdatedAt)
+            .ToListAsync();
+    }
+}

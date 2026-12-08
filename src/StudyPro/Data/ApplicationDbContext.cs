@@ -12,6 +12,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<Assignment> Assignments => Set<Assignment>();
 
+    public DbSet<StudyNote> StudyNotes => Set<StudyNote>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -24,5 +26,14 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
         modelBuilder.Entity<Assignment>()
             .HasIndex(assignment => new { assignment.UserId, assignment.DueDate });
+
+        modelBuilder.Entity<StudyNote>()
+            .HasOne(note => note.Owner)
+            .WithMany(user => user.StudyNotes)
+            .HasForeignKey(note => note.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<StudyNote>()
+            .HasIndex(note => new { note.UserId, note.UpdatedAt });
     }
 }

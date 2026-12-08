@@ -21,7 +21,9 @@ public sealed class AssignmentInput
     [DataType(DataType.Date)]
     public DateTime? DueDate { get; set; }
 
+    [EnumDataType(typeof(AssignmentPriority))]
     public AssignmentPriority Priority { get; set; } = AssignmentPriority.Medium;
 
+    [EnumDataType(typeof(AssignmentStatus))]
     public AssignmentStatus Status { get; set; } = AssignmentStatus.NotStarted;
 }

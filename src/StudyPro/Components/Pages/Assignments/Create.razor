@@ -14,27 +14,29 @@
 
     <EditForm Model="Input" method="post" OnValidSubmit="Submit" FormName="create-assignment" Enhance>
         <DataAnnotationsValidator />
-        <ValidationSummary class="text-danger mb-3" />
+        <div role="alert" aria-live="assertive">
+            <ValidationSummary class="text-danger mb-3" />
+        </div>
 
         <div class="mb-3">
             <label class="form-label" for="assignment-title">Title</label>
-            <InputText id="assignment-title" class="form-control" @bind-Value="Input.Title" />
-            <ValidationMessage For="() => Input.Title" class="text-danger" />
+            <InputText id="assignment-title" class="form-control" @bind-Value="Input.Title" aria-describedby="assignment-title-error" />
+            <div id="assignment-title-error" class="text-danger small" aria-live="polite"><ValidationMessage For="() => Input.Title" /></div>
         </div>
         <div class="mb-3">
             <label class="form-label" for="assignment-course">Course</label>
-            <InputText id="assignment-course" class="form-control" @bind-Value="Input.Course" />
-            <ValidationMessage For="() => Input.Course" class="text-danger" />
+            <InputText id="assignment-course" class="form-control" @bind-Value="Input.Course" aria-describedby="assignment-course-error" />
+            <div id="assignment-course-error" class="text-danger small" aria-live="polite"><ValidationMessage For="() => Input.Course" /></div>
         </div>
         <div class="mb-3">
             <label class="form-label" for="assignment-description">Description</label>
-            <InputTextArea id="assignment-description" class="form-control" rows="3" @bind-Value="Input.Description" />
-            <ValidationMessage For="() => Input.Description" class="text-danger" />
+            <InputTextArea id="assignment-description" class="form-control" rows="3" @bind-Value="Input.Description" aria-describedby="assignment-description-error" />
+            <div id="assignment-description-error" class="text-danger small" aria-live="polite"><ValidationMessage For="() => Input.Description" /></div>
         </div>
         <div class="mb-3">
             <label class="form-label" for="assignment-due-date">Due date</label>
-            <InputDate id="assignment-due-date" class="form-control" @bind-Value="Input.DueDate" />
-            <ValidationMessage For="() => Input.DueDate" class="text-danger" />
+            <InputDate id="assignment-due-date" class="form-control" @bind-Value="Input.DueDate" aria-describedby="assignment-due-date-error" />
+            <div id="assignment-due-date-error" class="text-danger small" aria-live="polite"><ValidationMessage For="() => Input.DueDate" /></div>
         </div>
         <div class="mb-3">
             <label class="form-label" for="assignment-priority">Priority</label>

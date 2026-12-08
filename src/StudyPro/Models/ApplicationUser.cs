@@ -19,4 +19,6 @@ public class ApplicationUser : IdentityUser
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public ICollection<Assignment> Assignments { get; set; } = new List<Assignment>();
+
+    public ICollection<StudyNote> StudyNotes { get; set; } = new List<StudyNote>();
 }

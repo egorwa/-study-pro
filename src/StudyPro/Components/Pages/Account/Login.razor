@@ -31,8 +31,8 @@
             <EditForm Model="Input" method="post" OnValidSubmit="Submit" FormName="login" Enhance class="auth-form">
                 <DataAnnotationsValidator />
 
-                <FormField TValue="string" Label="Email address" For="() => Input.Email">
-                    <InputText @bind-Value="Input.Email" type="email" autocomplete="username" placeholder="you@school.edu" class="form-control" />
+                <FormField TValue="string" Label="Email address" InputId="login-email" For="() => Input.Email">
+                    <InputText id="login-email" @bind-Value="Input.Email" type="email" autocomplete="username" placeholder="you@school.edu" class="form-control" aria-describedby="login-email-error" />
                 </FormField>
 
                 <PasswordField Label="Password"

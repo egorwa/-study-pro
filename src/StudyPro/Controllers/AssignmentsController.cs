@@ -66,7 +66,7 @@ public sealed class AssignmentsController : ControllerBase
             Title = input.Title.Trim(),
             Course = input.Course.Trim(),
             Description = input.Description.Trim(),
-            DueDate = input.DueDate!.Value,
+            DueDate = input.DueDate!.Value.Date,
             Priority = input.Priority,
             Status = input.Status,
             CompletedAt = input.Status == AssignmentStatus.Completed ? DateTime.UtcNow : null,

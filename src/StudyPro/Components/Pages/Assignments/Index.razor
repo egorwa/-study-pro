@@ -1,6 +1,7 @@
 @page "/assignments"
 @attribute [Authorize]
 @using System
+@using System.Globalization
 @using System.Security.Claims
 @using StudyPro.Features.Assignments
 @using StudyPro.Models
@@ -89,7 +90,7 @@
                                     <a class="fw-semibold" href="/assignments/@assignment.Id/edit">@assignment.Title</a>
                                     <div class="small text-muted">@assignment.Course</div>
                                 </div>
-                                <span class="badge text-bg-primary text-nowrap">@assignment.DueDate.ToString("MMM d, yyyy") · Upcoming</span>
+                                <span class="badge text-bg-primary text-nowrap">@assignment.DueDate.ToString("MMM d, yyyy", CultureInfo.InvariantCulture) · Upcoming</span>
                             </li>
                         }
                     </ul>
@@ -108,7 +109,7 @@
                                     <a class="fw-semibold" href="/assignments/@assignment.Id/edit">@assignment.Title</a>
                                     <div class="small text-muted">@assignment.Course</div>
                                 </div>
-                                <span class="badge text-bg-danger text-nowrap">@assignment.DueDate.ToString("MMM d, yyyy") · Overdue</span>
+                                <span class="badge text-bg-danger text-nowrap">@assignment.DueDate.ToString("MMM d, yyyy", CultureInfo.InvariantCulture) · Overdue</span>
                             </li>
                         }
                     </ul>
@@ -138,7 +139,7 @@
                                 </td>
                                 <td>@assignment.Course</td>
                                 <td>
-                                    @assignment.DueDate.ToString("MMM d, yyyy")
+                                    @assignment.DueDate.ToString("MMM d, yyyy", CultureInfo.InvariantCulture)
                                     @if (IsOverdue(assignment))
                                     {
                                         <span class="badge text-bg-danger ms-1">Overdue</span>
@@ -210,25 +211,17 @@
         }
     }
 
-    private IReadOnlyList<Assignment> UpcomingAssignments => FilteredAssignments
-        .Where(assignment => assignment.Status != AssignmentStatus.Completed
-            && assignment.DueDate.Date >= Today
-            && assignment.DueDate.Date <= Today.AddDays(7))
-        .OrderBy(assignment => assignment.DueDate)
-        .ToArray();
+    private IReadOnlyList<Assignment> UpcomingAssignments =>
+        AssignmentSchedule.GetUpcoming(FilteredAssignments, Today);
 
-    private IReadOnlyList<Assignment> OverdueAssignments => FilteredAssignments
-        .Where(IsOverdue)
-        .OrderBy(assignment => assignment.DueDate)
-        .ToArray();
+    private IReadOnlyList<Assignment> OverdueAssignments =>
+        AssignmentSchedule.GetOverdue(FilteredAssignments, Today);
 
     private bool IsOverdue(Assignment assignment) =>
-        assignment.Status != AssignmentStatus.Completed && assignment.DueDate.Date < Today;
+        AssignmentSchedule.IsOverdue(assignment, Today);
 
     private bool IsUpcoming(Assignment assignment) =>
-        assignment.Status != AssignmentStatus.Completed
-        && assignment.DueDate.Date >= Today
-        && assignment.DueDate.Date <= Today.AddDays(7);
+        AssignmentSchedule.IsUpcoming(assignment, Today);
 
     protected override async Task OnInitializedAsync()
     {

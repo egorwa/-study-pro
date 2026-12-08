@@ -1,12 +1,14 @@
 @inherits LayoutComponentBase
 @inject NavigationManager Navigation
 
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
 <div class="page @(IsAuthPage ? "page--auth" : string.Empty)">
     <div class="sidebar">
         <NavMenu />
     </div>
 
-    <main>
+    <main id="main-content" tabindex="-1">
         <article class="content px-4">
             @Body
         </article>

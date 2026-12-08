@@ -186,7 +186,7 @@
                             {
                                 <tr>
                                     <td><span class="assignment-name">@assignment.Title</span><span class="assignment-course">@assignment.Course</span></td>
-                                    <td>@(assignment.CompletedAt?.ToLocalTime().ToString("MMM d, yyyy") ?? "Date unavailable")</td>
+                                    <td>@(assignment.CompletedAt?.ToLocalTime().ToString("MMM d, yyyy", CultureInfo.InvariantCulture) ?? "Date unavailable")</td>
                                 </tr>
                             }
                         </tbody>
@@ -204,35 +204,27 @@
     public string? Search { get; set; }
 
     private string SearchText => Search?.Trim() ?? string.Empty;
-    private int CompletedCount => _assignments?.Count(assignment =>
-        assignment.Status == AssignmentStatus.Completed) ?? 0;
+    private int CompletedCount => _assignments?.Count(
+        assignment => assignment.Status == AssignmentStatus.Completed) ?? 0;
 
-    private int OverdueCount => _assignments?.Count(IsOverdue) ?? 0;
+    private int OverdueCount => _assignments is null
+        ? 0
+        : AssignmentSchedule.GetOverdue(_assignments, DateTime.Today).Count;
 
-    private int PendingCount => _assignments?.Count(assignment =>
-        assignment.Status != AssignmentStatus.Completed && !IsOverdue(assignment)) ?? 0;
+    private int PendingCount => (_assignments?.Count ?? 0) - CompletedCount - OverdueCount;
 
     private IEnumerable<Assignment> UpcomingAssignments =>
-        (_assignments ?? Array.Empty<Assignment>())
-        .Where(assignment => assignment.Status != AssignmentStatus.Completed
-            && assignment.DueDate.Date >= DateTime.Today
-            && assignment.DueDate.Date <= DateTime.Today.AddDays(7))
-        .Where(MatchesSearch)
-        .OrderBy(assignment => assignment.DueDate)
-        .Take(5);
+        AssignmentSchedule.GetUpcoming(_assignments ?? Array.Empty<Assignment>(), DateTime.Today)
+            .Where(MatchesSearch)
+            .Take(5);
 
     private IEnumerable<Assignment> OverdueAssignments =>
-        (_assignments ?? Array.Empty<Assignment>())
-        .Where(IsOverdue)
-        .Where(MatchesSearch)
-        .OrderBy(assignment => assignment.DueDate);
+        AssignmentSchedule.GetOverdue(_assignments ?? Array.Empty<Assignment>(), DateTime.Today)
+            .Where(MatchesSearch);
 
     private IEnumerable<Assignment> RecentlyCompletedAssignments =>
-        (_assignments ?? Array.Empty<Assignment>())
-        .Where(assignment => assignment.Status == AssignmentStatus.Completed)
-        .Where(MatchesSearch)
-        .OrderByDescending(assignment => assignment.CompletedAt ?? assignment.CreatedAt)
-        .Take(5);
+        AssignmentSchedule.GetRecentlyCompleted(_assignments ?? Array.Empty<Assignment>())
+            .Where(MatchesSearch);
 
     private bool MatchesSearch(Assignment assignment) =>
         string.IsNullOrWhiteSpace(SearchText)
