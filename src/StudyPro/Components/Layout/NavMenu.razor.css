@@ -39,21 +39,21 @@
     min-width: 0;
 }
 
-.nav-link {
+::deep .nav-link {
     display: flex;
     align-items: center;
     min-height: 2.45rem;
     gap: 0.65rem;
     padding: 0.55rem 0.7rem;
     color: #566782;
-    font-size: 0.78rem;
+    font-size: 0.86rem;
     font-weight: 550;
     text-decoration: none;
     border-radius: 0.48rem;
     transition: color 150ms ease, background-color 150ms ease;
 }
 
-.nav-link svg {
+::deep .nav-link svg {
     width: 0.95rem;
     height: 0.95rem;
     flex: 0 0 auto;
@@ -64,20 +64,10 @@
     stroke-width: 1.35;
 }
 
-.nav-link:hover,
-.nav-link.active {
+::deep .nav-link:hover,
+::deep .nav-link.active {
     color: #2856c5;
     background: #e4efff;
-}
-
-.nav-link--disabled {
-    color: #8793a7;
-    cursor: default;
-}
-
-.nav-link--disabled:hover {
-    color: #8793a7;
-    background: transparent;
 }
 
 .sidebar-account {
@@ -117,22 +107,22 @@
 .nav-user-copy strong {
     overflow: hidden;
     color: #26344c;
-    font-size: 0.7rem;
+    font-size: 0.82rem;
     font-weight: 650;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .nav-user-copy small {
-    color: #8390a5;
-    font-size: 0.62rem;
+    color: #596981;
+    font-size: 0.76rem;
 }
 
 .logout-link {
     display: block;
     padding: 0.3rem 0.25rem;
     color: #53627b;
-    font-size: 0.68rem;
+    font-size: 0.8rem;
     text-decoration: none;
 }
 
@@ -141,7 +131,7 @@
 }
 
 .navbar-brand:focus-visible,
-.nav-link:focus-visible,
+::deep .nav-link:focus-visible,
 .logout-link:focus-visible {
     outline: 3px solid #93c5fd;
     outline-offset: 3px;
@@ -162,7 +152,7 @@
     .nav-link {
         min-height: 2.25rem;
         padding: 0.45rem 0.6rem;
-        font-size: 0.72rem;
+        font-size: 0.8rem;
     }
 
     .sidebar-account {

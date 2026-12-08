@@ -186,7 +186,7 @@
                             {
                                 <tr>
                                     <td><span class="assignment-name">@assignment.Title</span><span class="assignment-course">@assignment.Course</span></td>
-                                    <td>@(assignment.CompletedAt?.ToLocalTime().ToString("MMM d, yyyy") ?? "Date unavailable")</td>
+                                    <td>@(assignment.CompletedAt?.ToLocalTime().ToString("MMM d, yyyy", CultureInfo.InvariantCulture) ?? "Date unavailable")</td>
                                 </tr>
                             }
                         </tbody>

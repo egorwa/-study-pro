@@ -22,7 +22,7 @@ body {
 
 body {
     margin: 0;
-    font-size: 0.96rem;
+    font-size: 1rem;
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
     background: var(--study-canvas);
@@ -40,6 +40,42 @@ a:hover {
 :focus-visible {
     outline: 3px solid rgba(59, 130, 246, 0.45);
     outline-offset: 3px;
+}
+
+.skip-link {
+    position: fixed;
+    z-index: 1200;
+    top: 0.75rem;
+    left: 0.75rem;
+    padding: 0.7rem 1rem;
+    color: #fff !important;
+    background: #21479f;
+    border-radius: 0.45rem;
+    text-decoration: none;
+    transform: translateY(calc(-100% - 1rem));
+}
+
+.skip-link:focus {
+    outline: 3px solid #17233b;
+    outline-offset: 2px;
+    transform: translateY(0);
+}
+
+.form-control:focus-visible,
+.form-select:focus-visible {
+    outline: 3px solid #2856c5 !important;
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }
 
 h1,
@@ -83,8 +119,24 @@ h1 {
 
 .btn-danger {
     color: #fff;
-    background: #d84b5b;
-    border-color: #d84b5b;
+    background: #c42f40;
+    border-color: #c42f40;
+}
+
+/* Bootstrap 5.1 does not include the text-bg-* badge utilities used by the pages. */
+.badge.text-bg-primary {
+    color: #fff !important;
+    background-color: var(--study-blue) !important;
+}
+
+.badge.text-bg-danger {
+    color: #fff !important;
+    background-color: #c42f40 !important;
+}
+
+.badge.text-bg-light {
+    color: var(--study-ink) !important;
+    background-color: #eef1f6 !important;
 }
 
 .btn-link {
@@ -306,6 +358,32 @@ h1 {
 
 .blazor-error-boundary::after {
     content: "An error has occurred.";
+}
+
+/* Keep Bootstrap utility text and links readable on StudyPro's light surfaces. */
+a:not(.btn):not(.nav-link),
+.text-primary,
+.btn-link {
+    color: #2856c5;
+}
+
+a:not(.btn):not(.nav-link):hover,
+.text-primary:hover,
+.btn-link:hover {
+    color: #21479f;
+}
+
+.text-muted {
+    color: #596981 !important;
+}
+
+.nav-links .nav-link {
+    color: #566782 !important;
+}
+
+.nav-links .nav-link:hover,
+.nav-links .nav-link.active {
+    color: #21479f !important;
 }
 
 @media (max-width: 700px) {
@@ -815,21 +893,21 @@ body:has(.page--auth) {
 .auth-promo-brand { font-size: 0.95rem; }
 .auth-promo h2 { font-size: clamp(2rem, 3.2vw, 2.65rem); }
 .auth-promo-main > p { font-size: 0.92rem; }
-.auth-preview h3 { font-size: 0.88rem; }
-.auth-preview > p, .auth-preview-date { font-size: 0.73rem; }
-.auth-preview-row small { font-size: 0.72rem; }
-.auth-preview-row strong { font-size: 0.82rem; }
-.auth-promo-tagline strong { font-size: 0.82rem; }
-.auth-promo-tagline span, .auth-promo-footer { font-size: 0.74rem; }
-.auth-panel-top { font-size: 0.82rem; }
-.auth-panel .auth-heading h1 { font-size: 1.85rem; }
-.auth-panel .auth-heading p { font-size: 0.9rem; }
-.auth-panel .form-field .form-label { font-size: 0.88rem; }
-.auth-panel .form-control, .auth-panel .btn-password-toggle { min-height: 2.8rem; font-size: 0.94rem; }
-.auth-panel .form-check { font-size: 0.84rem; }
-.auth-panel .auth-actions .btn-primary, .auth-secondary-link { min-height: 2.8rem; font-size: 0.9rem; }
-.auth-divider { font-size: 0.8rem; }
-.auth-panel--register .auth-form--register .auth-actions .btn-primary { font-size: 0.9rem; }
+.auth-preview h3 { font-size: 0.94rem; }
+.auth-preview > p, .auth-preview-date { font-size: 0.8rem; }
+.auth-preview-row small { font-size: 0.78rem; }
+.auth-preview-row strong { font-size: 0.86rem; }
+.auth-promo-tagline strong { font-size: 0.88rem; }
+.auth-promo-tagline span, .auth-promo-footer { font-size: 0.8rem; }
+.auth-panel-top { font-size: 0.88rem; }
+.auth-panel .auth-heading h1 { font-size: 1.95rem; }
+.auth-panel .auth-heading p { font-size: 0.96rem; }
+.auth-panel .form-field .form-label { font-size: 0.92rem; }
+.auth-panel .form-control, .auth-panel .btn-password-toggle { min-height: 2.8rem; font-size: 1rem; }
+.auth-panel .form-check { font-size: 0.9rem; }
+.auth-panel .auth-actions .btn-primary, .auth-secondary-link { min-height: 2.8rem; font-size: 0.96rem; }
+.auth-divider { font-size: 0.86rem; }
+.auth-panel--register .auth-form--register .auth-actions .btn-primary { font-size: 0.96rem; }
 
 @media (max-width: 760px) {
     .auth-promo { padding: 1.25rem 1.5rem !important; }

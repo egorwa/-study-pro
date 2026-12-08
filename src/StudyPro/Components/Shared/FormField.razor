@@ -1,17 +1,20 @@
 @typeparam TValue
 
 <div class="mb-3 form-field">
-    <label class="form-label">@Label</label>
+    <label class="form-label" for="@InputId">@Label</label>
     @ChildContent
-    <ValidationMessage For="@For" class="text-danger small" />
-    @if (!string.IsNullOrEmpty(CustomError))
-    {
-        <div class="text-danger small">@CustomError</div>
-    }
+    <div id="@(InputId)-error" class="text-danger small" aria-live="polite">
+        <ValidationMessage For="@For" />
+        @if (!string.IsNullOrEmpty(CustomError))
+        {
+            <div>@CustomError</div>
+        }
+    </div>
 </div>
 
 @code {
     [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public string InputId { get; set; } = "";
     [Parameter, EditorRequired] public Expression<Func<TValue>> For { get; set; } = default!;
     [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = default!;
     [Parameter] public string? CustomError { get; set; }

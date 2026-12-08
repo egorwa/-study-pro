@@ -272,6 +272,39 @@ namespace StudyPro.Migrations
                     b.ToTable("Assignments");
                 });
 
+            modelBuilder.Entity("StudyPro.Models.StudyNote", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "UpdatedAt");
+
+                    b.ToTable("StudyNotes");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -334,9 +367,22 @@ namespace StudyPro.Migrations
                     b.Navigation("Owner");
                 });
 
+            modelBuilder.Entity("StudyPro.Models.StudyNote", b =>
+                {
+                    b.HasOne("StudyPro.Models.ApplicationUser", "Owner")
+                        .WithMany("StudyNotes")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Owner");
+                });
+
             modelBuilder.Entity("StudyPro.Models.ApplicationUser", b =>
                 {
                     b.Navigation("Assignments");
+
+                    b.Navigation("StudyNotes");
                 });
 #pragma warning restore 612, 618
         }

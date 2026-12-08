@@ -18,6 +18,26 @@
 
 Assignments belong to the signed-in student. A student cannot read, edit, or delete another student's assignment.
 
+## View courses
+
+1. Open **My courses** to see the course names used by your assignments.
+2. Choose **View course assignments** to open the assignment list filtered to that course.
+3. Add a new assignment with a course name to make that course appear in the list.
+
+StudyPro derives this overview from assignments; it does not create standalone course records.
+
+## Manage study notes
+
+1. Open **My notes** and enter a title and note text.
+2. Choose **Save note** to store it in your account.
+3. Choose **Edit** to update a saved note or **Delete** to remove it.
+
+Notes are private to the signed-in student.
+
+## Use the study planner
+
+Open **Study planner** to view overdue assignments and non-completed assignments due within the next 30 days, ordered by due date. Choose an assignment title to edit it. Completed assignments are omitted.
+
 ## Understand the dashboard
 
 - **Completed** counts assignments marked Completed.

@@ -67,7 +67,7 @@
 }
 
 .assignment-search input::placeholder {
-    color: #8491a6;
+    color: #596981;
 }
 
 .assignment-search input:focus-visible {
@@ -119,8 +119,8 @@
 
 .stats-heading p {
     margin: 0.15rem 0 0;
-    color: #8894a8;
-    font-size: 0.82rem;
+    color: #596981;
+    font-size: 0.88rem;
 }
 
 .total-count {
@@ -132,8 +132,8 @@
 
 .total-count span {
     margin-left: 0.2rem;
-    color: #8491a6;
-    font-size: 0.76rem;
+    color: #596981;
+    font-size: 0.82rem;
     font-weight: 500;
 }
 
@@ -168,7 +168,7 @@
 
 .stat-card-heading h2 {
     margin: 0;
-    font-size: 0.88rem;
+    font-size: 0.94rem;
     font-weight: 700;
     letter-spacing: 0;
 }
@@ -202,7 +202,7 @@
     bottom: 0.79rem;
     padding-left: 0.45rem;
     background: inherit;
-    font-size: 0.72rem;
+    font-size: 0.8rem;
 }
 
 .my-assignments {
@@ -231,7 +231,7 @@
     background: #fff;
     border: 1px solid #e2e8f1;
     border-radius: 0.4rem;
-    font-size: 0.76rem;
+    font-size: 0.82rem;
     text-decoration: none;
 }
 
@@ -265,9 +265,9 @@
 
 .assignments-table th {
     padding: 0.55rem 0.75rem;
-    color: #66748b;
+    color: #596981;
     background: #f3f6fa;
-    font-size: 0.74rem;
+    font-size: 0.82rem;
     font-weight: 650;
 }
 
@@ -295,7 +295,7 @@
 .assignment-name {
     overflow: hidden;
     color: #26344c;
-    font-size: 0.86rem;
+    font-size: 0.92rem;
     font-weight: 650;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -303,21 +303,21 @@
 
 .assignment-course {
     margin-top: 0.08rem;
-    color: #8491a6;
-    font-size: 0.72rem;
+    color: #596981;
+    font-size: 0.8rem;
 }
 
 .due-date {
     color: #4d5c74;
-    font-size: 0.8rem;
+    font-size: 0.86rem;
     font-weight: 550;
     white-space: nowrap;
 }
 
 .due-relative {
     margin-top: 0.08rem;
-    color: #8995a8;
-    font-size: 0.7rem;
+    color: #596981;
+    font-size: 0.78rem;
 }
 
 .due-date--overdue,
@@ -329,10 +329,10 @@
     display: inline-flex;
     align-items: center;
     padding: 0.2rem 0.5rem;
-    color: #66748b;
+    color: #596981;
     background: #eef1f6;
     border-radius: 99px;
-    font-size: 0.7rem;
+    font-size: 0.78rem;
     font-weight: 600;
     white-space: nowrap;
 }
@@ -349,8 +349,8 @@
 
 .assignments-empty {
     padding: 1.1rem 0.9rem;
-    color: #718098;
-    font-size: 0.88rem;
+    color: #596981;
+    font-size: 0.94rem;
 }
 
 @media (max-width: 760px) {

@@ -14,10 +14,13 @@ StudyPro is a Blazor web application for college students to organize assignment
 - Student registration, login, and logout using ASP.NET Core Identity.
 - Personal assignment create, read, update, and delete.
 - Assignment validation, course/priority/status filters, and owner-only access.
+- A course overview derived from the course names on a student's assignments.
+- Private study notes with create, edit, and delete actions.
+- A study timeline showing overdue and upcoming assignments.
 - Dashboard with counts, upcoming work, overdue work, and recently completed work.
 - Responsive navigation and StudyPro branding.
 
-The current MVP does not include teacher accounts, course management, chat, or video calls.
+The current MVP does not include teacher accounts, independent course administration, chat, or video calls.
 
 ## Technology
 
@@ -28,7 +31,7 @@ The current MVP does not include teacher accounts, course management, chat, or v
 ## Project structure
 
 - src/StudyPro/Components contains the Blazor pages and layouts.
-- src/StudyPro/Features contains account and assignment input/services.
+- src/StudyPro/Features contains account, assignment, and note input/services.
 - src/StudyPro/Data and src/StudyPro/Migrations contain the EF Core context and schema migrations.
 - docs/user-guide.md contains basic instructions for using the application.
 
