@@ -176,7 +176,7 @@ h1 {
 }
 
 .form-control::placeholder {
-    color: #9aa7bb;
+    color: #667085;
 }
 
 .form-control:focus,
@@ -507,7 +507,7 @@ a:not(.btn):not(.nav-link):hover,
 
 .auth-preview > p {
     margin: 0.25rem 0 0.6rem;
-    color: #6b7890;
+    color: #53627b;
     font-size: 0.64rem;
 }
 
@@ -532,7 +532,7 @@ a:not(.btn):not(.nav-link):hover,
 }
 
 .auth-preview-row small {
-    color: #64748b;
+    color: #53627b;
     font-size: 0.58rem;
 }
 
@@ -556,7 +556,7 @@ a:not(.btn):not(.nav-link):hover,
 }
 
 .auth-preview-date--today {
-    color: #d84b5b;
+    color: #ad2637;
     background: #fff0f2;
 }
 
@@ -574,7 +574,7 @@ a:not(.btn):not(.nav-link):hover,
 
 .auth-promo-tagline span,
 .auth-promo-footer {
-    color: #6b7890;
+    color: #53627b;
     font-size: 0.6rem;
 }
 
