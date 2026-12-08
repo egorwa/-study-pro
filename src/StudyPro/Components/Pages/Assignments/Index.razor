@@ -210,25 +210,17 @@
         }
     }
 
-    private IReadOnlyList<Assignment> UpcomingAssignments => FilteredAssignments
-        .Where(assignment => assignment.Status != AssignmentStatus.Completed
-            && assignment.DueDate.Date >= Today
-            && assignment.DueDate.Date <= Today.AddDays(7))
-        .OrderBy(assignment => assignment.DueDate)
-        .ToArray();
+    private IReadOnlyList<Assignment> UpcomingAssignments =>
+        AssignmentSchedule.GetUpcoming(FilteredAssignments, Today);
 
-    private IReadOnlyList<Assignment> OverdueAssignments => FilteredAssignments
-        .Where(IsOverdue)
-        .OrderBy(assignment => assignment.DueDate)
-        .ToArray();
+    private IReadOnlyList<Assignment> OverdueAssignments =>
+        AssignmentSchedule.GetOverdue(FilteredAssignments, Today);
 
     private bool IsOverdue(Assignment assignment) =>
-        assignment.Status != AssignmentStatus.Completed && assignment.DueDate.Date < Today;
+        AssignmentSchedule.IsOverdue(assignment, Today);
 
     private bool IsUpcoming(Assignment assignment) =>
-        assignment.Status != AssignmentStatus.Completed
-        && assignment.DueDate.Date >= Today
-        && assignment.DueDate.Date <= Today.AddDays(7);
+        AssignmentSchedule.IsUpcoming(assignment, Today);
 
     protected override async Task OnInitializedAsync()
     {

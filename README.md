@@ -1,6 +1,6 @@
-# Study Pro
+# StudyPro
 
-Study Pro is a Blazor web application that helps college students organize personal assignments, due dates, priorities, and progress.
+StudyPro is a Blazor web application for college students to organize assignments, due dates, priorities, and progress.
 
 ## Team
 
@@ -9,42 +9,72 @@ Study Pro is a Blazor web application that helps college students organize perso
 - Dreiser Morales Morales Chacon
 - Lawrence Okon
 
+## Current MVP
+
+- Student registration, login, and logout using ASP.NET Core Identity.
+- Personal assignment create, read, update, and delete.
+- Assignment validation, course/priority/status filters, and owner-only access.
+- Dashboard with counts, upcoming work, overdue work, and recently completed work.
+- Responsive navigation and StudyPro branding.
+
+The current MVP does not include teacher accounts, course management, chat, or video calls.
+
 ## Technology
 
-- .NET 8
-- ASP.NET Core
-- Blazor Web App
-- Interactive Server rendering
+- .NET 8, C#, ASP.NET Core, Blazor Web App (Interactive Server)
+- Entity Framework Core 8 and SQLite
+- ASP.NET Core Identity
 
-## Project Structure
+## Project structure
 
-```text
-StudyPro.sln
-src/
-  StudyPro/
-    StudyPro.csproj
-```
+- src/StudyPro/Components contains the Blazor pages and layouts.
+- src/StudyPro/Features contains account and assignment input/services.
+- src/StudyPro/Data and src/StudyPro/Migrations contain the EF Core context and schema migrations.
+- docs/user-guide.md contains basic instructions for using the application.
 
-## Run Locally
+## Clone the repository
 
-From the repository root, run:
+~~~powershell
+git clone https://github.com/egorwa/-study-pro.git
+Set-Location -LiteralPath .\-study-pro
+~~~
 
-```powershell
+## Run locally
+
+Run these commands from the repository root:
+
+~~~powershell
 dotnet restore
 dotnet tool restore
 dotnet ef database update --project src/StudyPro/StudyPro.csproj --startup-project src/StudyPro/StudyPro.csproj
-dotnet build
+dotnet build StudyPro.sln
 dotnet run --project src/StudyPro/StudyPro.csproj
-```
+~~~
 
-Open the HTTPS or HTTP address displayed in the terminal.
+Open the address printed by dotnet run. For a plain HTTP local session, select Development explicitly:
 
-The application uses SQLite locally. The EF Core migration creates the Identity tables and the assignments table in `studypro.db`.
+~~~powershell
+$env:ASPNETCORE_ENVIRONMENT = "Development"
+dotnet run --no-launch-profile --project src/StudyPro/StudyPro.csproj --urls http://localhost:5068
+~~~
 
-## Development Workflow
+The application uses ConnectionStrings:DefaultConnection from configuration. Locally, it defaults to Data Source=studypro.db. Keep database files and credentials out of Git.
 
-1. Pull the latest changes from `main`.
-2. Create a branch for the assigned Trello card.
-3. Build and test the changes locally.
+## User guide
+
+See [docs/user-guide.md](docs/user-guide.md) for basic instructions on starting and using the application.
+
+## Team links
+
+- [GitHub repository](https://github.com/egorwa/-study-pro)
+- [Trello board](https://trello.com/b/qJn8XDnN/study-pro-cse-325-development)
+
+The cloud deployment URL and group demonstration video link should be added here after the team publishes them.
+
+## Development workflow
+
+1. Pull the latest main.
+2. Create a branch for the Trello work item.
+3. Build the application and manually verify the affected user flows.
 4. Push the branch and open a pull request.
-5. Ask another team member to review the pull request before merging.
+5. Have another team member review the pull request before merging.
