@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Server;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using StudyPro.Components;
 using StudyPro.Data;
 using StudyPro.Features.Account;
@@ -13,10 +14,32 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+var databaseProvider = builder.Configuration["DatabaseProvider"] ?? "Sqlite";
+if (databaseProvider.Equals("Postgres", StringComparison.OrdinalIgnoreCase))
+{
+    var postgresConnectionString = new NpgsqlConnectionStringBuilder
+    {
+        Host = RequiredConfiguration("RenderPostgres:Host"),
+        Port = int.Parse(RequiredConfiguration("RenderPostgres:Port")),
+        Database = RequiredConfiguration("RenderPostgres:Database"),
+        Username = RequiredConfiguration("RenderPostgres:User"),
+        Password = RequiredConfiguration("RenderPostgres:Password"),
+        SslMode = SslMode.Require
+    }.ConnectionString;
 
-builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlite(connectionString));
+    builder.Services.AddDbContext<PostgresApplicationDbContext>(options => options.UseNpgsql(postgresConnectionString));
+    builder.Services.AddScoped<ApplicationDbContext>(services => services.GetRequiredService<PostgresApplicationDbContext>());
+}
+else if (databaseProvider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase))
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+        ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+    builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlite(connectionString));
+}
+else
+{
+    throw new InvalidOperationException($"Unsupported database provider '{databaseProvider}'.");
+}
 builder.Services.AddScoped<IAssignmentService, AssignmentService>();
 builder.Services.AddIdentityCore<ApplicationUser>(options =>
     {
@@ -52,6 +75,13 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
+if (app.Environment.IsProduction())
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await db.Database.MigrateAsync();
+}
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
@@ -65,7 +95,11 @@ app.UseAuthorization();
 app.UseAntiforgery();
 
 app.MapControllers();
+app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
 app.Run();
+
+string RequiredConfiguration(string key) => builder.Configuration[key]
+    ?? throw new InvalidOperationException($"Configuration value '{key}' is required for the Postgres provider.");

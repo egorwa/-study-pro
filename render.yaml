@@ -1,0 +1,41 @@
+databases:
+  - name: study-pro-db
+    databaseName: studypro
+    user: studypro
+    plan: free
+    region: oregon
+
+services:
+  - type: web
+    name: study-pro
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: DatabaseProvider
+        value: Postgres
+      - key: RenderPostgres__Host
+        fromDatabase:
+          name: study-pro-db
+          property: host
+      - key: RenderPostgres__Port
+        fromDatabase:
+          name: study-pro-db
+          property: port
+      - key: RenderPostgres__Database
+        fromDatabase:
+          name: study-pro-db
+          property: database
+      - key: RenderPostgres__User
+        fromDatabase:
+          name: study-pro-db
+          property: user
+      - key: RenderPostgres__Password
+        fromDatabase:
+          name: study-pro-db
+          property: password

@@ -63,6 +63,12 @@ dotnet run --no-launch-profile --project src/StudyPro/StudyPro.csproj --urls htt
 
 The application uses ConnectionStrings:DefaultConnection from configuration. Locally, it defaults to Data Source=studypro.db. Keep database files and credentials out of Git.
 
+## Render free demo deployment
+
+The repository includes a Render Blueprint and Dockerfile. In Render, create a new Blueprint and select this repository. Render creates the free web service and a free PostgreSQL database. The app applies PostgreSQL EF Core migrations at startup, starts on port 10000, and exposes `/health` for health checks. Local development continues to use SQLite and its existing migrations.
+
+Render's free web service can sleep after 15 minutes without traffic, so the first request afterward may take about a minute. Its free PostgreSQL database is limited to 1 GB, expires after 30 days, and has no backups. Use it for the course demonstration, not long-term production data.
+
 ## Run automated tests
 
 Run the test suite from the repository root:
